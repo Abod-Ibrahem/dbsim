@@ -1,0 +1,49 @@
+# bad_shop workload: how the shop application uses its database.
+database: bad_shop
+transactions:
+  transfer:                      # expected: C001 (lost update), C003 (lock order)
+    isolation: READ COMMITTED
+    frequency: high
+    params: [from_id, to_id, amount]
+    steps:
+      - sql: SELECT balance FROM shop.accounts WHERE id = :from_id
+        into: bal
+      - sql: UPDATE shop.accounts SET balance = :bal - :amount WHERE id = :from_id
+      - sql: UPDATE shop.accounts SET balance = balance + :amount WHERE id = :to_id
+
+  register:                      # expected: C004 (check-then-insert, users.email has no UNIQUE)
+    isolation: READ COMMITTED
+    params: [email]
+    steps:
+      - sql: SELECT count(*) FROM shop.users WHERE email = :email
+        into: n
+        guard: "n == 0"
+      - sql: INSERT INTO shop.users (email) VALUES (:email)
+
+  place_order:                   # expected: C005 (MAX(id)+1)
+    isolation: READ COMMITTED
+    params: [customer_id, total]
+    steps:
+      - sql: SELECT max(id) + 1 FROM shop.orders
+        into: next_id
+      - sql: INSERT INTO shop.orders (id, customer_id, order_date, total) VALUES (:next_id, :customer_id, current_date, :total)
+
+  find_customer:                 # expected: P002 (function on column, no expression index)
+    isolation: READ COMMITTED
+    frequency: high
+    params: [email]
+    steps:
+      - sql: SELECT id, full_name FROM shop.customers WHERE lower(email) = lower(:email)
+
+  list_orders:                   # expected: P004 (OFFSET pagination)
+    isolation: READ COMMITTED
+    params: [offset]
+    steps:
+      - sql: SELECT id, order_date, total FROM shop.orders ORDER BY id LIMIT 20 OFFSET :offset
+
+  monthly_report:                # expected: C006 (REPEATABLE READ without retry)
+    isolation: REPEATABLE READ
+    retry_on_serialization_failure: false
+    params: [month_start]
+    steps:
+      - sql: SELECT customer_id, sum(total) FROM shop.orders WHERE order_date >= :month_start GROUP BY customer_id
