@@ -1,5 +1,5 @@
 SET search_path TO dbsim;
-BEGIN;                                       -- standalone only
+BEGIN;
 
 INSERT INTO app_user (user_id, full_name, email, password_hash, role, created_at) VALUES
     (1, 'System Administrator', 'admin@dbsim.ps', '$2b$10$B0LEbXFdc8u1bSk2Af3JPOpExoH36.qQ.4tRoppM4MuMz359YDSA.', 'ADMIN', '2026-09-01 08:00:00+02'),
@@ -440,4 +440,4 @@ SELECT setval(pg_get_serial_sequence('dbsim.audit', 'audit_id'), (SELECT max(aud
 SELECT setval(pg_get_serial_sequence('dbsim.uploaded_file', 'file_id'), (SELECT max(file_id) FROM uploaded_file));
 SELECT setval(pg_get_serial_sequence('dbsim.finding', 'finding_id'), (SELECT max(finding_id) FROM finding));
 
-COMMIT;                                      -- standalone only
+COMMIT;
