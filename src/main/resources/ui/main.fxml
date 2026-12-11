@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.MainController" stylesheets="@/ui/app.css" styleClass="page">
+    <VBox styleClass="card" spacing="16" maxWidth="380" maxHeight="-Infinity">
+        <Label fx:id="userName" styleClass="title" wrapText="true"/>
+        <Button text="Log out" onAction="#logout" maxWidth="Infinity"/>
+    </VBox>
+</StackPane>

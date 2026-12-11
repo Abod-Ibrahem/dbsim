@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.RegisterController" stylesheets="@/ui/app.css" styleClass="page">
+    <VBox styleClass="card" spacing="8" maxWidth="380" maxHeight="-Infinity">
+        <Label text="Create an account" styleClass="title"/>
+        <Label text="Name" labelFor="$name"/>
+        <TextField fx:id="name"/>
+        <Label text="Email" labelFor="$email"/>
+        <TextField fx:id="email"/>
+        <Label text="Password" labelFor="$password"/>
+        <PasswordField fx:id="password"/>
+        <Label text="At least 8 characters, with a letter and a digit." styleClass="hint"/>
+        <Label text="Password again" labelFor="$passwordAgain"/>
+        <PasswordField fx:id="passwordAgain"/>
+        <Label fx:id="message" styleClass="bad" wrapText="true" minHeight="-Infinity"/>
+        <Button fx:id="registerButton" text="Create account" onAction="#register" defaultButton="true" maxWidth="Infinity" styleClass="primary"/>
+        <Button text="Back to login" onAction="#back" maxWidth="Infinity"/>
+    </VBox>
+</StackPane>

@@ -3,31 +3,35 @@ package edu.najah.dbsim;
 import edu.najah.dbsim.db.Database;
 import edu.najah.dbsim.db.DatabaseException;
 import edu.najah.dbsim.db.DbConfig;
+import edu.najah.dbsim.ui.AppContext;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class App extends Application {
 
+    private AppContext context;
+
     @Override
     public void start(Stage stage) {
         try {
-            new Database(DbConfig.load(DbConfig.DEFAULT_FILE)).check();
+            DbConfig config = DbConfig.load(DbConfig.DEFAULT_FILE);
+            new Database(config).check();
+            context = new AppContext(config, stage);
         } catch (DatabaseException e) {
             showError(e.getMessage());
             Platform.exit();
             return;
         }
+        context.showLogin();
+    }
 
-        StackPane root = new StackPane();
-        Scene scene = new Scene(root, 1000, 700);
-
-        stage.setTitle("DBSim");
-        stage.setScene(scene);
-        stage.show();
+    @Override
+    public void stop() {
+        if (context != null) {
+            context.close();
+        }
     }
 
     private void showError(String message) {

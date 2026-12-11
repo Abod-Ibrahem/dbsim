@@ -1,0 +1,19 @@
+.root {
+    -fx-font-size: 13px;
+    -fx-accent: #2f5597;
+    -fx-focus-color: #2f5597;
+    -fx-faint-focus-color: #2f559722;
+}
+.page { -fx-background-color: #f4f6f9; }
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #d9dfe8;
+    -fx-border-radius: 10;
+    -fx-padding: 28;
+}
+.brand { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #2f5597; }
+.title { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #1f2a3a; }
+.hint { -fx-text-fill: #5b6472; }
+.bad { -fx-text-fill: #b71c1c; }
+.button.primary { -fx-base: #2f5597; -fx-text-fill: white; -fx-font-weight: bold; }

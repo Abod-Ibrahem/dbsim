@@ -62,6 +62,13 @@ On Mac or Linux:
 
 The first run takes a few minutes because it downloads the libraries.
 
+Create an account, or log in with one of the sample accounts. Their password is `Dbsim2026!`.
+
+| Email | Role |
+|---|---|
+| `omar.saleh@stu.dbsim.ps` | Student |
+| `rana.haddad@dbsim.ps` | Instructor |
+
 ## 5. Run the tests
 
 ```
