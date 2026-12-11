@@ -18,7 +18,7 @@ public class App extends Application {
         try {
             DbConfig config = DbConfig.load(DbConfig.DEFAULT_FILE);
             new Database(config).check();
-            context = new AppContext(config, stage);
+            context = new AppContext(config, stage, getHostServices());
         } catch (DatabaseException e) {
             showError(e.getMessage());
             Platform.exit();

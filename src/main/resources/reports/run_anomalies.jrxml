@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="run_anomalies" language="java" pageWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" pageHeight="842" columnWidth="535" whenNoDataType="NoDataSection">
+    <parameter name="ID" class="java.lang.Integer"/>
+    <query language="sql"><![CDATA[
+        SELECT DISTINCT a.anomaly_id, a.phenomenon::text AS phenomenon, a.description
+        FROM anomaly a JOIN anomaly_member m USING (anomaly_id)
+        WHERE m.execution_id = $P{ID} ORDER BY a.anomaly_id]]></query>
+    <field name="phenomenon" class="java.lang.String"/>
+    <field name="description" class="java.lang.String"/>
+    <title height="44" >
+        <element kind="staticText" x="0" y="6" width="535" height="18" fontSize="12.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#2F5597"><text><![CDATA[Anomalies]]></text></element>
+        <element kind="staticText" x="0" y="26" width="90" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Type]]></text></element>
+        <element kind="staticText" x="95" y="26" width="440" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Description]]></text></element>
+        <element kind="line" x="0" y="41" width="535" height="1" forecolor="#B9C3D1"/>
+    </title>
+    <detail>
+        <band height="15" splitType="Prevent">
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="1" width="90" height="13" fontSize="9.0"><expression><![CDATA[$F{phenomenon}.replace('_', '-')]]></expression></element>
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="95" y="1" width="440" height="13" fontSize="9.0"><expression><![CDATA[$F{description}]]></expression></element>
+        </band>
+    </detail>
+    <noData height="42" >
+        <element kind="staticText" x="0" y="6" width="535" height="18" fontSize="12.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#2F5597"><text><![CDATA[Anomalies]]></text></element>
+        <element kind="staticText" x="0" y="25" width="535" height="14" fontSize="9.0"><text><![CDATA[No anomalies.]]></text></element>
+    </noData>
+</jasperReport>

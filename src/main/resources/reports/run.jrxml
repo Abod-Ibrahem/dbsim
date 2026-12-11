@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="run" language="java" pageWidth="595" leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30" pageHeight="842" columnWidth="535" whenNoDataType="AllSectionsNoDetail">
+    <parameter name="ID" class="java.lang.Integer"/>
+    <parameter name="RECOVERABILITY" class="java.lang.String"/>
+    <parameter name="TRANSACTIONS" class="net.sf.jasperreports.engine.JasperReport"/>
+    <parameter name="EVENTS" class="net.sf.jasperreports.engine.JasperReport"/>
+    <parameter name="DEADLOCKS" class="net.sf.jasperreports.engine.JasperReport"/>
+    <parameter name="ANOMALIES" class="net.sf.jasperreports.engine.JasperReport"/>
+    <query language="sql"><![CDATA[
+        SELECT v.simulation_name, u.full_name AS started_by_name, v.concurrency_mode::text AS mode,
+               replace(v.isolation_level::text, '_', ' ') AS isolation, replace(v.deadlock_policy::text, '_', ' ') AS policy,
+               v.status::text AS status, v.current_step::int AS steps,
+               CASE WHEN v.is_serializable THEN 'yes' WHEN NOT v.is_serializable THEN 'no' ELSE '-' END AS serializable,
+               to_char(v.started_at, 'YYYY-MM-DD HH24:MI') AS started,
+               v.commit_count, v.abort_count, v.wait_count, v.deadlock_count, v.anomaly_count
+        FROM v_execution_summary v JOIN app_user u ON u.user_id = v.started_by
+        WHERE v.execution_id = $P{ID}]]></query>
+    <field name="simulation_name" class="java.lang.String"/>
+    <field name="started_by_name" class="java.lang.String"/>
+    <field name="mode" class="java.lang.String"/>
+    <field name="isolation" class="java.lang.String"/>
+    <field name="policy" class="java.lang.String"/>
+    <field name="status" class="java.lang.String"/>
+    <field name="steps" class="java.lang.Integer"/>
+    <field name="serializable" class="java.lang.String"/>
+    <field name="started" class="java.lang.String"/>
+    <field name="commit_count" class="java.lang.Long"/>
+    <field name="abort_count" class="java.lang.Long"/>
+    <field name="wait_count" class="java.lang.Long"/>
+    <field name="deadlock_count" class="java.lang.Long"/>
+    <field name="anomaly_count" class="java.lang.Long"/>
+    <title height="172" >
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="0" width="535" height="26" fontSize="18.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#1F2A3A"><expression><![CDATA["Run " + $P{ID} + ": " + $F{simulation_name}]]></expression></element>
+        <element kind="line" x="0" y="32" width="535" height="1" forecolor="#2F5597"/>
+        <element kind="staticText" x="0" y="42" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Mode]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="42" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{mode}.replace('_', ' ')]]></expression></element>
+        <element kind="staticText" x="270" y="42" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Status]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="42" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{status}]]></expression></element>
+        <element kind="staticText" x="0" y="58" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Isolation level]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="58" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{isolation}]]></expression></element>
+        <element kind="staticText" x="270" y="58" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Steps]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="58" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{steps}]]></expression></element>
+        <element kind="staticText" x="0" y="74" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Deadlock policy]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="74" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{policy}]]></expression></element>
+        <element kind="staticText" x="270" y="74" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Serializable]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="74" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{serializable}]]></expression></element>
+        <element kind="staticText" x="0" y="90" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Started by]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="90" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{started_by_name}]]></expression></element>
+        <element kind="staticText" x="270" y="90" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Recoverability]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="90" width="165" height="14" fontSize="9.0"><expression><![CDATA[$P{RECOVERABILITY}]]></expression></element>
+        <element kind="staticText" x="0" y="106" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Started]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="106" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{started}]]></expression></element>
+        <element kind="staticText" x="270" y="106" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Commits]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="106" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{commit_count}]]></expression></element>
+        <element kind="staticText" x="0" y="122" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Lock waits]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="122" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{wait_count}]]></expression></element>
+        <element kind="staticText" x="270" y="122" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Aborts]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="122" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{abort_count}]]></expression></element>
+        <element kind="staticText" x="0" y="138" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Deadlocks]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="138" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{deadlock_count}]]></expression></element>
+        <element kind="staticText" x="270" y="138" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Anomalies]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="138" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{anomaly_count}]]></expression></element>
+    </title>
+    <detail>
+        <band height="22">
+            <element kind="subreport" positionType="Float" x="0" y="0" width="535" height="20"><connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression><expression><![CDATA[$P{TRANSACTIONS}]]></expression><parameter name="ID"><expression><![CDATA[$P{ID}]]></expression></parameter></element>
+        </band>
+        <band height="22">
+            <element kind="subreport" positionType="Float" x="0" y="0" width="535" height="20"><connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression><expression><![CDATA[$P{ANOMALIES}]]></expression><parameter name="ID"><expression><![CDATA[$P{ID}]]></expression></parameter></element>
+        </band>
+        <band height="22">
+            <element kind="subreport" positionType="Float" x="0" y="0" width="535" height="20"><connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression><expression><![CDATA[$P{DEADLOCKS}]]></expression><parameter name="ID"><expression><![CDATA[$P{ID}]]></expression></parameter></element>
+        </band>
+        <band height="22">
+            <element kind="subreport" positionType="Float" x="0" y="0" width="535" height="20"><connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression><expression><![CDATA[$P{EVENTS}]]></expression><parameter name="ID"><expression><![CDATA[$P{ID}]]></expression></parameter></element>
+        </band>
+    </detail>
+    <pageFooter height="18" >
+        <element kind="staticText" x="0" y="4" width="300" height="12" fontSize="8.0" forecolor="#5B6472"><text><![CDATA[DBSim, An-Najah National University]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="435" y="4" width="100" height="12" fontSize="8.0" forecolor="#5B6472" hTextAlign="Right"><expression><![CDATA["Page " + $V{PAGE_NUMBER}]]></expression></element>
+    </pageFooter>
+</jasperReport>

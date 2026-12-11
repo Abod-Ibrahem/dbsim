@@ -15,6 +15,7 @@ public class RunsController extends Controller {
     @FXML private Button openButton;
     @FXML private Button continueButton;
     @FXML private Button compareButton;
+    @FXML private Button pdfButton;
 
     @Override
     protected void open() {
@@ -23,6 +24,7 @@ public class RunsController extends Controller {
         Tables.empty(table, "There are no saved runs yet.");
         var selected = table.getSelectionModel().getSelectedItems();
         openButton.disableProperty().bind(Bindings.size(selected).isNotEqualTo(1));
+        pdfButton.disableProperty().bind(Bindings.size(selected).isNotEqualTo(1));
         continueButton.disableProperty().bind(Bindings.createBooleanBinding(
                 () -> selected.size() != 1 || isFinished(selected.getFirst()), selected));
         compareButton.disableProperty().bind(Bindings.createBooleanBinding(() -> selected.size() != 2
@@ -67,6 +69,11 @@ public class RunsController extends Controller {
     @FXML
     private void continueRun() {
         continueRun(table.getSelectionModel().getSelectedItem().id());
+    }
+
+    @FXML
+    private void pdf() {
+        runPdf(table.getSelectionModel().getSelectedItem().id());
     }
 
     /** Two runs of the same simulation. */

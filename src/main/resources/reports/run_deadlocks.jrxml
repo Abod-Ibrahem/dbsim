@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="run_deadlocks" language="java" pageWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" pageHeight="842" columnWidth="535" whenNoDataType="NoDataSection">
+    <parameter name="ID" class="java.lang.Integer"/>
+    <query language="sql"><![CDATA[
+        SELECT d.detected_step::int AS detected_step, v.label AS victim,
+               string_agg(t.label, ' -> ' ORDER BY m.cycle_position) AS cycle
+        FROM deadlock d
+        JOIN deadlock_member m USING (deadlock_id)
+        JOIN sim_transaction t ON t.transaction_id = m.transaction_id
+        LEFT JOIN sim_transaction v ON v.transaction_id = d.victim_txn_id
+        WHERE d.execution_id = $P{ID}
+        GROUP BY d.deadlock_id, v.label ORDER BY d.detected_step]]></query>
+    <field name="detected_step" class="java.lang.Integer"/>
+    <field name="cycle" class="java.lang.String"/>
+    <field name="victim" class="java.lang.String"/>
+    <title height="44" >
+        <element kind="staticText" x="0" y="6" width="535" height="18" fontSize="12.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#2F5597"><text><![CDATA[Deadlocks]]></text></element>
+        <element kind="staticText" x="0" y="26" width="35" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Step]]></text></element>
+        <element kind="staticText" x="40" y="26" width="300" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Cycle]]></text></element>
+        <element kind="staticText" x="345" y="26" width="100" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Aborted]]></text></element>
+        <element kind="line" x="0" y="41" width="535" height="1" forecolor="#B9C3D1"/>
+    </title>
+    <detail>
+        <band height="15" splitType="Prevent">
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="1" width="35" height="13" fontSize="9.0"><expression><![CDATA[$F{detected_step}]]></expression></element>
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="40" y="1" width="300" height="13" fontSize="9.0"><expression><![CDATA[$F{cycle}]]></expression></element>
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="345" y="1" width="100" height="13" fontSize="9.0"><expression><![CDATA[$F{victim}]]></expression></element>
+        </band>
+    </detail>
+    <noData height="42" >
+        <element kind="staticText" x="0" y="6" width="535" height="18" fontSize="12.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#2F5597"><text><![CDATA[Deadlocks]]></text></element>
+        <element kind="staticText" x="0" y="25" width="535" height="14" fontSize="9.0"><text><![CDATA[No deadlocks.]]></text></element>
+    </noData>
+</jasperReport>

@@ -66,6 +66,11 @@ public class RunDetailsController extends Controller {
     }
 
     @FXML
+    private void pdf() {
+        runPdf(runId);
+    }
+
+    @FXML
     private void back() {
         app.show("runs");
     }
