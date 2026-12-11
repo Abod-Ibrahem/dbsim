@@ -8,6 +8,7 @@ import edu.najah.dbsim.service.AuditService;
 import edu.najah.dbsim.service.AuthService;
 import edu.najah.dbsim.service.Errors;
 import edu.najah.dbsim.service.RunQueries;
+import edu.najah.dbsim.service.RunService;
 import edu.najah.dbsim.service.SimulationService;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
@@ -30,6 +31,7 @@ public class AppContext {
 
     final AuthService auth;
     final SimulationService simulations;
+    final RunService runs;
     final RunQueries runQueries;
     final AuditService audits;
 
@@ -55,6 +57,7 @@ public class AppContext {
         auth = new AuthService(jpa);
         simulations = new SimulationService(jpa);
         Database database = new Database(config);
+        runs = new RunService(jpa, database);
         runQueries = new RunQueries(database);
         audits = new AuditService(jpa, database);
         stage.setTitle("DBSim");
@@ -75,6 +78,10 @@ public class AppContext {
     /** The person who is logged in, or null. */
     AppUser user() {
         return user;
+    }
+
+    Stage stage() {
+        return stage;
     }
 
     /** Greater than 0 while something runs in the background. */

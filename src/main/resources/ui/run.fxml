@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.RunController" spacing="8">
+    <HBox spacing="14" alignment="BASELINE_LEFT">
+        <Label fx:id="title" styleClass="title"/>
+        <Label fx:id="settings" styleClass="hint"/>
+    </HBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Button fx:id="nextButton" text="Next step" onAction="#nextStep" styleClass="primary"/>
+        <Button fx:id="endButton" text="Run to end" onAction="#runToEnd"/>
+        <Button fx:id="detailsButton" text="Saved run" onAction="#details"/>
+        <Button text="Back" onAction="#back"/>
+        <Label fx:id="stepLabel" styleClass="section"/>
+    </HBox>
+    <Label fx:id="result" wrapText="true" visible="false" managed="false" minHeight="-Infinity" styleClass="result"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="4" HBox.hgrow="ALWAYS" prefWidth="420">
+            <Label text="Schedule" styleClass="section"/>
+            <TableView fx:id="schedule" VBox.vgrow="ALWAYS" styleClass="mono" minHeight="120"/>
+        </VBox>
+        <VBox spacing="4" HBox.hgrow="ALWAYS" prefWidth="480">
+            <Label text="Transactions" styleClass="section"/>
+            <TableView fx:id="transactions" prefHeight="130" minHeight="90"/>
+            <Label text="Locks" styleClass="section"/>
+            <TableView fx:id="locks" VBox.vgrow="ALWAYS" minHeight="80" prefHeight="130"/>
+        </VBox>
+    </HBox>
+    <Label text="Events" styleClass="section"/>
+    <TableView fx:id="events" VBox.vgrow="ALWAYS" minHeight="120"/>
+</VBox>

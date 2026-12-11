@@ -3,6 +3,8 @@ package edu.najah.dbsim.ui;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -40,6 +42,14 @@ final class Tables {
             });
             return row;
         });
+    }
+
+    /** The button can be used only while a row for which this is true is selected. */
+    static <S> void enableFor(Node button, TableView<S> table, Predicate<S> allowed) {
+        button.disableProperty().bind(Bindings.createBooleanBinding(() -> {
+            S selected = table.getSelectionModel().getSelectedItem();
+            return selected == null || !allowed.test(selected);
+        }, table.getSelectionModel().selectedItemProperty()));
     }
 
     /** The buttons can be used only while a row is selected. */

@@ -5,6 +5,7 @@
     <Label text="Saved runs" styleClass="title"/>
     <HBox spacing="8">
         <Button fx:id="openButton" text="Open" onAction="#openRun" styleClass="primary"/>
+        <Button fx:id="continueButton" text="Continue" onAction="#continueRun"/>
         <Button text="Refresh" onAction="#refresh"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS"/>

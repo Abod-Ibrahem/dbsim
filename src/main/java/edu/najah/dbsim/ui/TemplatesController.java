@@ -11,6 +11,7 @@ public class TemplatesController extends Controller {
     @FXML private TableView<SimulationRow> table;
     @FXML private Button useButton;
     @FXML private Button viewButton;
+    @FXML private Button runButton;
 
     @Override
     protected void open() {
@@ -19,9 +20,14 @@ public class TemplatesController extends Controller {
         Tables.column(table, "Transactions", 100, SimulationRow::transactions);
         Tables.column(table, "Author", 150, SimulationRow::owner);
         Tables.empty(table, "There are no templates yet.");
-        Tables.enableForSelection(table, useButton, viewButton);
+        Tables.enableForSelection(table, runButton, useButton, viewButton);
         Tables.onDoubleClick(table, row -> editSimulation(row.id()));
         background(app.simulations::templates, rows -> table.getItems().setAll(rows));
+    }
+
+    @FXML
+    private void run() {
+        startRun(selected());
     }
 
     /** Makes a private copy and opens it. */

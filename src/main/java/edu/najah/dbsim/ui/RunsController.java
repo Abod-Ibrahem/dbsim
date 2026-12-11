@@ -10,12 +10,17 @@ public class RunsController extends Controller {
 
     @FXML private TableView<RunRow> table;
     @FXML private Button openButton;
+    @FXML private Button continueButton;
 
     @Override
     protected void open() {
         addColumns();
         Tables.empty(table, "There are no saved runs yet.");
         Tables.enableForSelection(table, openButton);
+        Tables.enableFor(continueButton, table, run -> switch (run.status()) {
+            case COMPLETED, FAILED -> false;
+            default -> true;
+        });
         Tables.onDoubleClick(table, row -> showRun(row.id()));
         refresh();
     }
@@ -44,5 +49,10 @@ public class RunsController extends Controller {
     @FXML
     private void openRun() {
         showRun(table.getSelectionModel().getSelectedItem().id());
+    }
+
+    @FXML
+    private void continueRun() {
+        continueRun(table.getSelectionModel().getSelectedItem().id());
     }
 }

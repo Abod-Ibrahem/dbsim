@@ -5,6 +5,7 @@
     <Label text="My simulations" styleClass="title"/>
     <HBox spacing="8">
         <Button text="New" onAction="#create" styleClass="primary"/>
+        <Button fx:id="runButton" text="Run" onAction="#run"/>
         <Button fx:id="editButton" text="Edit" onAction="#edit"/>
         <Button fx:id="duplicateButton" text="Duplicate" onAction="#duplicate"/>
         <Button fx:id="deleteButton" text="Delete" onAction="#delete"/>
