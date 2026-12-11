@@ -24,6 +24,8 @@ class EngineTest {
 
     private static final RunSettings LOCKING = new RunSettings(ConcurrencyMode.STRICT_2PL,
             IsolationLevel.SERIALIZABLE, DeadlockPolicy.DETECT_YOUNGEST);
+    private static final RunSettings MVCC = new RunSettings(ConcurrencyMode.MVCC_SI,
+            IsolationLevel.SNAPSHOT, DeadlockPolicy.DETECT_YOUNGEST);
     private static final SimulationDef DEADLOCK = Sim.of(Map.of("A", "0", "B", "0"),
             "W1(A,1) W2(B,2) W1(B,1) W2(A,2) C1 C2");
 
@@ -43,6 +45,97 @@ class EngineTest {
         assertEquals(List.of(new EngineState.Lock("A", Map.of(), List.of()),
                 new EngineState.Lock("B", Map.of(), List.of())), state.locks());
         assertEquals(List.of(), state.versions());
+    }
+
+    @Test
+    void mvccStartsWithOneVersionOfEachItemAndNoLocks() {
+        EngineState state = new Engine(DEADLOCK, MVCC).state();
+        assertEquals(List.of(), state.locks());
+        assertEquals(List.of(new EngineState.Version("A", 0, "0", null, 0, 0, false),
+                new EngineState.Version("B", 0, "0", null, 0, 0, false)), state.versions());
+    }
+
+    private static Engine mvcc(String schedule) {
+        return new Engine(Sim.of(Map.of("A", "0", "B", "0"), schedule), MVCC);
+    }
+
+    private static String valueRead(StepResult step) {
+        return step.events().getFirst().operation().valueRead();
+    }
+
+    @Test
+    void mvccReadsNeverWait() {
+        Engine engine = mvcc("W1(A,1) R2(A) C1 R2(A) C2");
+        engine.step();
+        assertEquals("0", valueRead(engine.step()));
+        engine.step();
+        assertEquals("0", valueRead(engine.step()));
+        assertEquals(TxnStatus.COMMITTED, status(finish(engine), "T2"));
+    }
+
+    @Test
+    void mvccReadSaysWhichVersionItSaw() {
+        Engine engine = mvcc("W1(A,1) C1 R2(A) C2");
+        steps(engine, 2);
+        assertEquals(new EngineEvent.OperationInfo(1, "A", OpOutcome.EXECUTED, "1", 1),
+                engine.step().events().getFirst().operation());
+    }
+
+    @Test
+    void mvccTransactionReadsItsOwnWrite() {
+        Engine engine = mvcc("W1(A,1) R1(A) C1");
+        engine.step();
+        assertEquals("1", valueRead(engine.step()));
+    }
+
+    @Test
+    void eachWriteMakesANewVersion() {
+        Engine engine = mvcc("W1(A,1) W1(A,2) C1");
+        steps(engine, 2);
+        assertEquals(List.of(new EngineState.Version("A", 0, "0", null, 0, 0, false),
+                new EngineState.Version("A", 1, "1", "T1", 1, null, false),
+                new EngineState.Version("A", 2, "2", "T1", 2, null, false)),
+                engine.state().versions().stream().filter(v -> v.item().equals("A")).toList());
+        assertEquals("0", engine.state().values().get("A"));
+        engine.step();
+        assertEquals("2", engine.state().values().get("A"));
+        assertEquals(3, engine.state().versions().get(2).commitTs());
+    }
+
+    @Test
+    void versionsOfAnAbortedTransactionAreNeverSeen() {
+        Engine engine = finish(mvcc("W1(A,1) A1 R2(A) C2"));
+        assertTrue(engine.state().versions().get(1).aborted());
+        assertEquals("0", engine.state().values().get("A"));
+    }
+
+    @Test
+    void mvccWriterContinuesWhenTheOtherWriterAborts() {
+        Engine engine = mvcc("W1(A,1) W2(A,2) A1 C2");
+        steps(engine, 2);
+        assertEquals(List.of("T1"), engine.state().transaction("T2").waitingFor());
+        assertEquals("2", finish(engine).state().values().get("A"));
+    }
+
+    @Test
+    void firstWriterWinsWhenBothChangeTheSameItem() {
+        Engine engine = finish(new Engine(Sim.of(Map.of("A", "100"), "R1(A) R2(A) W1(A,70) W2(A,50) C1 C2"), MVCC));
+        assertEquals("serialization failure", engine.state().transaction("T2").abortReason());
+        assertEquals(TxnStatus.COMMITTED, status(engine, "T1"));
+        assertEquals(Map.of("A", "70"), engine.state().values());
+    }
+
+    @Test
+    void mvccSnapshotAbortsAWriteOverANewerVersion() {
+        Engine engine = finish(mvcc("R1(A) W2(A,2) C2 W1(A,1) C1"));
+        assertEquals("serialization failure", engine.state().transaction("T1").abortReason());
+    }
+
+    @Test
+    void mvccUsesTheSameDeadlockDetection() {
+        Engine engine = finish(new Engine(DEADLOCK, MVCC));
+        assertEquals(List.of(new EngineState.Deadlock(List.of("T1", "T2"), "T2", 4)), engine.state().deadlocks());
+        assertEquals(Map.of("A", "1", "B", "1"), engine.state().values());
     }
 
     @Test

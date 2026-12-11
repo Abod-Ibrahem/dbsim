@@ -17,19 +17,20 @@ public record RunSettings(ConcurrencyMode mode, IsolationLevel isolation, Deadlo
     }
 
     public static List<ConcurrencyMode> modes() {
-        return List.of(ConcurrencyMode.STRICT_2PL);
+        return List.of(ConcurrencyMode.STRICT_2PL, ConcurrencyMode.MVCC_SI);
     }
 
     public static List<IsolationLevel> isolationLevels(ConcurrencyMode mode) {
         return switch (mode) {
             case STRICT_2PL -> List.of(IsolationLevel.SERIALIZABLE);
+            case MVCC_SI -> List.of(IsolationLevel.SNAPSHOT);
             default -> List.of();
         };
     }
 
     public static List<DeadlockPolicy> policies(ConcurrencyMode mode) {
         return switch (mode) {
-            case STRICT_2PL -> List.of(DeadlockPolicy.DETECT_YOUNGEST);
+            case STRICT_2PL, MVCC_SI -> List.of(DeadlockPolicy.DETECT_YOUNGEST);
             default -> List.of();
         };
     }

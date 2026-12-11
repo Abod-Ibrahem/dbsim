@@ -4,11 +4,13 @@ import edu.najah.dbsim.engine.EngineEvent;
 import edu.najah.dbsim.engine.EngineState;
 import edu.najah.dbsim.engine.OpRef;
 import edu.najah.dbsim.engine.TxnDef;
+import edu.najah.dbsim.model.ConcurrencyMode;
 import edu.najah.dbsim.model.TxnStatus;
 import edu.najah.dbsim.service.RunSession;
 import java.util.List;
 import java.util.stream.Collectors;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableRow;
@@ -29,6 +31,7 @@ public class RunController extends Controller {
     @FXML private Button detailsButton;
     @FXML private TableView<OpRef> schedule;
     @FXML private TableView<EngineState.Txn> transactions;
+    @FXML private Label locksTitle;
     @FXML private TableView<EngineState.Lock> locks;
     @FXML private TableView<EventRow> events;
     @FXML private StackPane graphPane;
@@ -61,6 +64,12 @@ public class RunController extends Controller {
         Tables.column(transactions, "Commit", 60, t -> Format.text(t.commitTs()));
         Tables.column(transactions, "Note", 180, RunController::note);
 
+        // MVCC uses no locks.
+        boolean locking = session.settings().mode() == ConcurrencyMode.STRICT_2PL;
+        for (Node node : List.of(locksTitle, locks)) {
+            node.setVisible(locking);
+            node.setManaged(locking);
+        }
         Tables.column(locks, "Item", 60, EngineState.Lock::item);
         Tables.column(locks, "Value", 80, lock -> state.values().get(lock.item()));
         Tables.column(locks, "Held by", 130, lock -> lock.holders().entrySet().stream()
