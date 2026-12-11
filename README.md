@@ -68,6 +68,10 @@ Create an account, or log in with one of the sample accounts. Their password is 
 |---|---|
 | `omar.saleh@stu.dbsim.ps` | Student |
 | `rana.haddad@dbsim.ps` | Instructor |
+| `admin@dbsim.ps` | Admin |
+
+A student sees the public templates and their own simulations, runs and audits. An instructor can also
+make a simulation public, and sees the runs of their own templates. The admin sees every run and audit.
 
 ## 5. Run the tests
 
