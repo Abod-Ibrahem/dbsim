@@ -290,6 +290,13 @@ class EngineTest {
     }
 
     @Test
+    void replayGivesTheSameState() {
+        Engine engine = new Engine(DEADLOCK, LOCKING);
+        steps(engine, 4);
+        assertEquals(engine.state(), Engine.replay(DEADLOCK, LOCKING, 4).state());
+    }
+
+    @Test
     void anEarlierStateDoesNotChange() {
         Engine engine = start("W1(A,1) C1");
         EngineState before = engine.step().state();

@@ -19,7 +19,7 @@ import java.util.List;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** One run of a simulation. Runs are saved with JDBC, so this class only reads. */
+/** One run of a simulation. Runs are written with JDBC (RunWriter), so this class only reads. */
 @Entity
 @Table(name = "execution")
 public class Execution {
