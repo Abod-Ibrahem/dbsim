@@ -17,16 +17,25 @@ class ReportServiceTest extends ServiceTest {
 
     @Test
     void everySampleRunHasAPdf() throws Exception {
-        ReportService reports = new ReportService(database, runQueries, runs);
+        ReportService reports = new ReportService(database, runQueries, audits, runs);
         for (int id = 1; id <= 12; id++) {
             assertPdf(reports.runPdf(sampleUser("admin@dbsim.ps"), id));
         }
     }
 
     @Test
+    void everySampleAuditHasAPdf() throws Exception {
+        ReportService reports = new ReportService(database, runQueries, audits, runs);
+        for (int id = 1; id <= 6; id++) {
+            assertPdf(reports.auditPdf(sampleUser("admin@dbsim.ps"), id));
+        }
+    }
+
+    @Test
     void reportsOfOtherUsersAreRefused() {
-        ReportService reports = new ReportService(database, runQueries, runs);
+        ReportService reports = new ReportService(database, runQueries, audits, runs);
         var lina = sampleUser("lina.odeh@stu.dbsim.ps");
         assertThrows(UserException.class, () -> reports.runPdf(lina, 1));
+        assertThrows(UserException.class, () -> reports.auditPdf(lina, 1));
     }
 }

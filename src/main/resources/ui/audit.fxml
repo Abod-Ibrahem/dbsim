@@ -8,6 +8,7 @@
     </HBox>
     <Label fx:id="counts"/>
     <HBox spacing="8">
+        <Button text="PDF" onAction="#pdf" styleClass="primary"/>
         <Button text="Back" onAction="#back"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS"/>

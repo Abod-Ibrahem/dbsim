@@ -101,6 +101,11 @@ public class AuditController extends Controller {
     }
 
     @FXML
+    private void pdf() {
+        background(() -> app.reports.auditPdf(app.user(), auditId), app::openFile);
+    }
+
+    @FXML
     private void back() {
         app.show("audits");
     }

@@ -66,7 +66,7 @@ public class AppContext {
         runs = new RunService(jpa, database);
         runQueries = new RunQueries(database);
         audits = new AuditService(jpa, database);
-        reports = new ReportService(database, runQueries, runs);
+        reports = new ReportService(database, runQueries, audits, runs);
         stage.setTitle("DBSim");
         stage.setMinWidth(1000);
         stage.setMinHeight(680);
