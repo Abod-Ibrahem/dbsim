@@ -16,7 +16,8 @@ class RunSettingsTest {
     @Test
     void lockingAndMvccAreOffered() {
         assertEquals(List.of(ConcurrencyMode.STRICT_2PL, ConcurrencyMode.MVCC_SI), RunSettings.modes());
-        assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST), RunSettings.policies(ConcurrencyMode.STRICT_2PL));
+        assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST, DeadlockPolicy.WAIT_DIE, DeadlockPolicy.WOUND_WAIT),
+                RunSettings.policies(ConcurrencyMode.STRICT_2PL));
         assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST), RunSettings.policies(ConcurrencyMode.MVCC_SI));
     }
 
@@ -30,7 +31,7 @@ class RunSettingsTest {
 
     @Test
     void everyOfferedCombinationIsAccepted() {
-        assertEquals(5, RunSettings.all().size());
+        assertEquals(11, RunSettings.all().size());
     }
 
     @ParameterizedTest

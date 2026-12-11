@@ -1,5 +1,6 @@
 package edu.najah.dbsim.engine;
 
+import edu.najah.dbsim.model.DeadlockPolicy;
 import edu.najah.dbsim.model.EventType;
 import edu.najah.dbsim.model.IsolationLevel;
 import edu.najah.dbsim.model.LockAction;
@@ -24,13 +25,15 @@ final class TwoPhaseLocking implements ConcurrencyControl {
 
     private final Engine engine;
     private final IsolationLevel isolation;
+    private final DeadlockPolicy policy;
     private final LockTable locks;
     private final Map<String, String> values = new TreeMap<>(NaturalOrder.LABELS);
     private final Map<String, Deque<Undo>> undoLogs = new HashMap<>();
 
-    TwoPhaseLocking(Engine engine, SimulationDef def, IsolationLevel isolation) {
+    TwoPhaseLocking(Engine engine, SimulationDef def, RunSettings settings) {
         this.engine = engine;
-        this.isolation = isolation;
+        isolation = settings.isolation();
+        policy = settings.deadlockPolicy();
         locks = new LockTable(def.items());
         def.items().forEach(item -> values.put(item.key(), item.value()));
     }
@@ -69,7 +72,7 @@ final class TwoPhaseLocking implements ConcurrencyControl {
         engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op, null, null);
     }
 
-    /** Gets the lock now and returns true, or makes the transaction wait and returns false. */
+    /** Gets the lock now and returns true, or makes the transaction wait or abort and returns false. */
     private boolean acquire(Txn txn, OpDef op, LockMode mode) {
         String item = op.item();
         LockMode held = locks.held(txn.label, item);
@@ -81,6 +84,22 @@ final class TwoPhaseLocking implements ConcurrencyControl {
             locks.grant(txn.label, item, mode);
             granted(txn.label, item, mode, held != null);
             return true;
+        }
+        if (policy == DeadlockPolicy.WAIT_DIE
+                && blockers.stream().anyMatch(b -> engine.txn(b).isOlderThan(txn))) {
+            request(txn, item, mode, blockers);
+            engine.operation(txn, op, OpOutcome.REJECTED, txn.label + " " + op + " is rejected", null, null);
+            engine.abort(txn, EventType.ABORT, "wait-die",
+                    txn.label + " is younger than the transaction it would wait for, so it aborts (Wait-Die)", "{}");
+            return false;
+        }
+        if (policy == DeadlockPolicy.WOUND_WAIT) {
+            List<String> younger = blockers.stream().filter(b -> txn.isOlderThan(engine.txn(b))).toList();
+            if (!younger.isEmpty()) {
+                request(txn, item, mode, blockers);
+                younger.forEach(victim -> wound(engine.txn(victim), txn));
+                return acquire(txn, op, mode);
+            }
         }
         waitFor(txn, op, mode, held != null, blockers);
         return false;
@@ -97,6 +116,42 @@ final class TwoPhaseLocking implements ConcurrencyControl {
                 new EngineEvent.LockInfo(op.item(), mode, LockAction.WAIT, position)));
         engine.operation(txn, op, OpOutcome.BLOCKED, txn.label + " " + op + " is blocked", null, null);
         txn.status = TxnStatus.BLOCKED;
+    }
+
+    private void request(Txn txn, String item, LockMode mode, Set<String> blockers) {
+        lockEvent(txn.label, item, mode, LockAction.REQUEST, txn.label + " requests " + mode + "(" + item
+                + "), blocked by " + String.join(", ", blockers));
+    }
+
+    private void wound(Txn victim, Txn older) {
+        engine.abort(victim, EventType.ABORT, "wounded",
+                victim.label + " is younger than " + older.label + ", so it is wounded and aborts (Wound-Wait)", "{}");
+    }
+
+    /**
+     * An upgrade jumps the queue, so a transaction behind it suddenly waits for it.
+     * If that breaks the prevention rule, the younger of the two aborts.
+     */
+    void enforcePrevention() {
+        boolean again = true;
+        while (again) {
+            again = false;
+            for (Wait wait : locks.waits()) {
+                Txn waiter = engine.txn(wait.waiter());
+                Txn holder = engine.txn(wait.holder());
+                if (policy == DeadlockPolicy.WAIT_DIE && holder.isOlderThan(waiter)) {
+                    engine.abort(waiter, EventType.ABORT, "wait-die", waiter.label + " is younger than "
+                            + holder.label + ", so it aborts (Wait-Die)", "{}");
+                    again = true;
+                } else if (policy == DeadlockPolicy.WOUND_WAIT && waiter.isOlderThan(holder)) {
+                    wound(holder, waiter);
+                    again = true;
+                }
+                if (again) {
+                    break;
+                }
+            }
+        }
     }
 
     @Override

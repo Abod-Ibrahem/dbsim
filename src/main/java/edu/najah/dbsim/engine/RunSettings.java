@@ -31,7 +31,9 @@ public record RunSettings(ConcurrencyMode mode, IsolationLevel isolation, Deadlo
 
     public static List<DeadlockPolicy> policies(ConcurrencyMode mode) {
         return switch (mode) {
-            case STRICT_2PL, MVCC_SI -> List.of(DeadlockPolicy.DETECT_YOUNGEST);
+            case STRICT_2PL -> List.of(DeadlockPolicy.DETECT_YOUNGEST, DeadlockPolicy.WAIT_DIE,
+                    DeadlockPolicy.WOUND_WAIT);
+            case MVCC_SI -> List.of(DeadlockPolicy.DETECT_YOUNGEST);
             default -> List.of();
         };
     }
