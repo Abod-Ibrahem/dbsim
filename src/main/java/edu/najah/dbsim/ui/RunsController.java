@@ -1,8 +1,11 @@
 package edu.najah.dbsim.ui;
 
 import edu.najah.dbsim.service.RunRow;
+import java.util.List;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableView;
 
 /** The saved runs that the user may see. */
@@ -11,18 +14,28 @@ public class RunsController extends Controller {
     @FXML private TableView<RunRow> table;
     @FXML private Button openButton;
     @FXML private Button continueButton;
+    @FXML private Button compareButton;
 
     @Override
     protected void open() {
         addColumns();
+        table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         Tables.empty(table, "There are no saved runs yet.");
-        Tables.enableForSelection(table, openButton);
-        Tables.enableFor(continueButton, table, run -> switch (run.status()) {
-            case COMPLETED, FAILED -> false;
-            default -> true;
-        });
+        var selected = table.getSelectionModel().getSelectedItems();
+        openButton.disableProperty().bind(Bindings.size(selected).isNotEqualTo(1));
+        continueButton.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> selected.size() != 1 || isFinished(selected.getFirst()), selected));
+        compareButton.disableProperty().bind(Bindings.createBooleanBinding(() -> selected.size() != 2
+                || selected.get(0).simulationId() != selected.get(1).simulationId(), selected));
         Tables.onDoubleClick(table, row -> showRun(row.id()));
         refresh();
+    }
+
+    private static boolean isFinished(RunRow run) {
+        return switch (run.status()) {
+            case COMPLETED, FAILED -> true;
+            default -> false;
+        };
     }
 
     private void addColumns() {
@@ -54,5 +67,12 @@ public class RunsController extends Controller {
     @FXML
     private void continueRun() {
         continueRun(table.getSelectionModel().getSelectedItem().id());
+    }
+
+    /** Two runs of the same simulation. */
+    @FXML
+    private void compare() {
+        List<RunRow> two = List.copyOf(table.getSelectionModel().getSelectedItems());
+        app.<CompareController>show("compare", c -> c.setRuns(two.get(0), two.get(1)));
     }
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.CompareController" spacing="10">
+    <Label fx:id="title" styleClass="title"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="First run"/>
+        <ComboBox fx:id="firstBox" prefWidth="280" onAction="#compare"/>
+        <Label text="Second run"/>
+        <ComboBox fx:id="secondBox" prefWidth="280" onAction="#compare"/>
+    </HBox>
+    <Label text="Lines where the runs differ are highlighted in bold." styleClass="hint"/>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+    <HBox><Button text="Back" onAction="#back"/></HBox>
+</VBox>
