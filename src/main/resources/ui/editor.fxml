@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.EditorController" spacing="10">
+    <Label fx:id="title" text="New simulation" styleClass="title"/>
+    <Label text="Name" labelFor="$name"/>
+    <TextField fx:id="name" maxWidth="400"/>
+    <Label text="Description" labelFor="$description"/>
+    <TextField fx:id="description" maxWidth="700"/>
+    <CheckBox fx:id="isPublic" text="Public: everyone can use it as a template"/>
+    <HBox spacing="8">
+        <Button fx:id="saveButton" text="Save" onAction="#save" styleClass="primary"/>
+        <Button text="Back" onAction="#back"/>
+    </HBox>
+</VBox>

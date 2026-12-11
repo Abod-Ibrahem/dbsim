@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" spacing="10">
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.TemplatesController" spacing="10">
     <Label text="Templates" styleClass="title"/>
+    <Label text="Ready-made simulations. Use one to get your own private copy." styleClass="hint"/>
+    <HBox spacing="8">
+        <Button fx:id="useButton" text="Use template" onAction="#use" styleClass="primary"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
 </VBox>
