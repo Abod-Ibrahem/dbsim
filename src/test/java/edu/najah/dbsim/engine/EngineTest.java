@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -186,6 +187,106 @@ class EngineTest {
             }
         }
         return reads;
+    }
+
+    @Test
+    void classicDeadlockAbortsTheYoungestTransaction() {
+        Engine engine = new Engine(DEADLOCK, LOCKING);
+        steps(engine, 3);
+        StepResult result = engine.step();
+
+        assertEquals(List.of("T2 waits for X(A), blocked by T1 (queue position 1)", "T2 WRITE(A, 2) is blocked",
+                "Deadlock detected: T1 -> T2 -> T1", "T2 aborted as deadlock victim (youngest)",
+                "T2 releases X(B)", "T1 is granted X(B)"),
+                result.events().stream().map(EngineEvent::message).toList());
+        assertEquals(List.of(new EngineState.Deadlock(List.of("T1", "T2"), "T2", 4)), result.state().deadlocks());
+
+        finish(engine);
+        assertEquals("deadlock victim", engine.state().transaction("T2").abortReason());
+        assertEquals(TxnStatus.COMMITTED, status(engine, "T1"));
+        assertEquals(Map.of("A", "1", "B", "1"), engine.state().values());
+        assertEquals(6, engine.state().step());
+    }
+
+    /** T2 has the larger number but started first, so T1 is the youngest. */
+    @Test
+    void theYoungestIsTheOneThatStartedLast() {
+        Engine engine = finish(start("W2(A,1) W1(B,2) W2(B,1) W1(A,2) C1 C2"));
+        assertEquals("deadlock victim", engine.state().transaction("T1").abortReason());
+    }
+
+    @Test
+    void twoReadersThatBothWantToWriteAreADeadlock() {
+        Engine engine = finish(start("R1(A) R2(A) W1(A,70) W2(A,50) C1 C2"));
+        assertEquals("T2", engine.state().deadlocks().getFirst().victim());
+        assertEquals("70", engine.state().values().get("A"));
+    }
+
+    @Test
+    void threeWayDeadlockIsFoundAndStartsAtTheSmallestLabel() {
+        Engine engine = finish(new Engine(Sim.of(Map.of("A", "0", "B", "0", "C", "0"),
+                "W1(A,1) W2(B,2) W3(C,3) W1(B,1) W2(C,2) W3(A,3) C1 C2 C3"), LOCKING));
+        assertEquals(List.of(new EngineState.Deadlock(List.of("T1", "T2", "T3"), "T3", 6)),
+                engine.state().deadlocks());
+    }
+
+    @Test
+    void waitingWithoutACycleIsNotADeadlock() {
+        Engine engine = finish(start("W1(A,1) W2(A,2) C1 C2"));
+        assertEquals(List.of(), engine.state().deadlocks());
+        assertEquals(TxnStatus.COMMITTED, status(engine, "T2"));
+    }
+
+    @Test
+    void waitEdgesRememberWhenTheyEnded() {
+        Engine engine = start("W1(A,1) W2(A,2) C1 C2");
+        steps(engine, 2);
+        assertEquals(List.of(new EngineState.WaitEdge("T2", "T1", "A", 2, null)), engine.state().waitEdges());
+        engine.step();
+        assertEquals(List.of(new EngineState.WaitEdge("T2", "T1", "A", 2, 3)), engine.state().waitEdges());
+    }
+
+    /** Runs many random simulations: every one must finish, with everything released. */
+    @Test
+    void randomSimulationsAlwaysFinish() {
+        for (int seed = 0; seed < 1500; seed++) {
+            SimulationDef def = randomSimulation(new Random(seed));
+            for (RunSettings settings : RunSettings.all()) {
+                String name = "seed " + seed + " " + settings;
+                Engine engine = new Engine(def, settings);
+                int limit = 200;
+                while (!engine.isFinished()) {
+                    assertTrue(limit-- > 0, "does not finish: " + name);
+                    engine.step();
+                }
+                EngineState end = engine.state();
+                assertTrue(end.locks().stream().allMatch(l -> l.holders().isEmpty() && l.queue().isEmpty()), name);
+                assertTrue(end.waitEdges().stream().allMatch(e -> e.resolvedStep() != null), name);
+            }
+        }
+    }
+
+    private static SimulationDef randomSimulation(Random random) {
+        int txns = 2 + random.nextInt(3);
+        List<List<String>> parts = new ArrayList<>();
+        for (int t = 1; t <= txns; t++) {
+            List<String> ops = new ArrayList<>();
+            for (int i = 0, n = 1 + random.nextInt(4); i < n; i++) {
+                String item = random.nextBoolean() ? "A" : "B";
+                ops.add(random.nextBoolean() ? "R" + t + "(" + item + ")"
+                        : "W" + t + "(" + item + "," + (t * 10 + i) + ")");
+            }
+            ops.add((random.nextInt(5) == 0 ? "A" : "C") + t);
+            parts.add(ops);
+        }
+        List<String> schedule = new ArrayList<>();
+        while (parts.stream().anyMatch(p -> !p.isEmpty())) {
+            List<String> part = parts.get(random.nextInt(parts.size()));
+            if (!part.isEmpty()) {
+                schedule.add(part.removeFirst());
+            }
+        }
+        return Sim.of(Map.of("A", "0", "B", "0"), String.join(" ", schedule));
     }
 
     @Test
