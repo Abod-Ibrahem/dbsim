@@ -1,0 +1,157 @@
+package edu.najah.dbsim.engine;
+
+import edu.najah.dbsim.model.EventType;
+import edu.najah.dbsim.model.LockAction;
+import edu.najah.dbsim.model.LockMode;
+import edu.najah.dbsim.model.OpOutcome;
+import edu.najah.dbsim.model.OpType;
+import edu.najah.dbsim.model.TxnStatus;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+/** Strict 2PL: values change in place, and locks are kept until COMMIT or ABORT. */
+final class TwoPhaseLocking implements ConcurrencyControl {
+
+    private record Undo(String item, String oldValue) {
+    }
+
+    private final Engine engine;
+    private final LockTable locks;
+    private final Map<String, String> values = new TreeMap<>(NaturalOrder.LABELS);
+    private final Map<String, Deque<Undo>> undoLogs = new HashMap<>();
+
+    TwoPhaseLocking(Engine engine, SimulationDef def) {
+        this.engine = engine;
+        locks = new LockTable(def.items());
+        def.items().forEach(item -> values.put(item.key(), item.value()));
+    }
+
+    @Override
+    public boolean execute(Txn txn, OpDef op) {
+        if (!acquire(txn, op, op.type() == OpType.READ ? LockMode.S : LockMode.X)) {
+            return false;
+        }
+        if (op.type() == OpType.READ) {
+            read(txn, op);
+        } else {
+            write(txn, op);
+        }
+        return true;
+    }
+
+    private void read(Txn txn, OpDef op) {
+        String value = values.get(op.item());
+        engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op + " = " + value, value, null);
+    }
+
+    private void write(Txn txn, OpDef op) {
+        undoLogs.computeIfAbsent(txn.label, l -> new ArrayDeque<>()).push(new Undo(op.item(), values.get(op.item())));
+        values.put(op.item(), op.value());
+        engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op, null, null);
+    }
+
+    /** Gets the lock now and returns true, or makes the transaction wait and returns false. */
+    private boolean acquire(Txn txn, OpDef op, LockMode mode) {
+        String item = op.item();
+        LockMode held = locks.held(txn.label, item);
+        if (held == LockMode.X || held == mode) {
+            return true;
+        }
+        Set<String> blockers = locks.blockers(txn.label, item, mode);
+        if (blockers.isEmpty()) {
+            locks.grant(txn.label, item, mode);
+            granted(txn.label, item, mode, held != null);
+            return true;
+        }
+        waitFor(txn, op, mode, held != null, blockers);
+        return false;
+    }
+
+    private void waitFor(Txn txn, OpDef op, LockMode mode, boolean upgrade, Set<String> blockers) {
+        int position = locks.enqueue(txn.label, op.item(), mode);
+        String names = String.join(", ", blockers);
+        String message = upgrade
+                ? txn.label + " requests upgrade S to X on " + op.item() + " and waits for " + names
+                : txn.label + " waits for " + mode + "(" + op.item() + "), blocked by " + names;
+        engine.emit(new EngineEvent(EventType.LOCK, txn.label, message + " (queue position " + position + ")",
+                upgrade ? "{\"upgrade\": true}" : "{}", null,
+                new EngineEvent.LockInfo(op.item(), mode, LockAction.WAIT, position)));
+        engine.operation(txn, op, OpOutcome.BLOCKED, txn.label + " " + op + " is blocked", null, null);
+        txn.status = TxnStatus.BLOCKED;
+    }
+
+    @Override
+    public void commit(Txn txn) {
+        undoLogs.remove(txn.label);
+        releaseAll(txn);
+    }
+
+    @Override
+    public void abort(Txn txn) {
+        Deque<Undo> log = undoLogs.remove(txn.label);
+        if (log != null) {
+            log.forEach(undo -> values.put(undo.item(), undo.oldValue()));
+        }
+        locks.cancel(txn.label);
+        releaseAll(txn);
+    }
+
+    private void releaseAll(Txn txn) {
+        for (String item : locks.items()) {
+            if (locks.held(txn.label, item) != null) {
+                release(txn, item);
+            }
+        }
+        // Cancelling a waiting request can also free the queue behind it, so look at every item.
+        locks.items().forEach(this::grantWaiting);
+    }
+
+    private void release(Txn txn, String item) {
+        LockMode mode = locks.release(txn.label, item);
+        lockEvent(txn.label, item, mode, LockAction.RELEASE, txn.label + " releases " + mode + "(" + item + ")");
+    }
+
+    private void grantWaiting(String item) {
+        for (LockTable.Request r = locks.grantNext(item); r != null; r = locks.grantNext(item)) {
+            granted(r.txn(), item, r.mode(), r.upgrade());
+            engine.txn(r.txn()).status = TxnStatus.ACTIVE;
+        }
+    }
+
+    private void granted(String txn, String item, LockMode mode, boolean upgrade) {
+        lockEvent(txn, item, mode, upgrade ? LockAction.UPGRADE : LockAction.GRANT,
+                upgrade ? txn + " upgrade granted: " + mode + "(" + item + ")"
+                        : txn + " is granted " + mode + "(" + item + ")");
+    }
+
+    private void lockEvent(String txn, String item, LockMode mode, LockAction action, String message) {
+        engine.emit(new EngineEvent(EventType.LOCK, txn, message, "{}", null,
+                new EngineEvent.LockInfo(item, mode, action, null)));
+    }
+
+    @Override
+    public Set<Wait> waits() {
+        return locks.waits();
+    }
+
+    @Override
+    public Map<String, String> values() {
+        return Collections.unmodifiableMap(values);
+    }
+
+    @Override
+    public List<EngineState.Lock> locks() {
+        return locks.snapshot();
+    }
+
+    @Override
+    public List<EngineState.Version> versions() {
+        return List.of();
+    }
+}

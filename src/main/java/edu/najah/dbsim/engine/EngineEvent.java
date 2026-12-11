@@ -20,4 +20,8 @@ public record EngineEvent(EventType type, String txn, String message, String det
     /** queuePosition is null unless the action is WAIT. */
     public record LockInfo(String item, LockMode mode, LockAction action, Integer queuePosition) {
     }
+
+    static EngineEvent simple(EventType type, String txn, String message, String details) {
+        return new EngineEvent(type, txn, message, details, null, null);
+    }
 }

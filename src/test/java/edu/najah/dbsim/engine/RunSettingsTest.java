@@ -12,24 +12,17 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class RunSettingsTest {
 
+    /** Only what the engine can already do is offered. */
     @Test
-    void lockingOffersThreeLevelsAndThreePolicies() {
-        assertEquals(List.of(IsolationLevel.SERIALIZABLE, IsolationLevel.READ_COMMITTED,
-                IsolationLevel.READ_UNCOMMITTED), RunSettings.isolationLevels(ConcurrencyMode.STRICT_2PL));
-        assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST, DeadlockPolicy.WAIT_DIE, DeadlockPolicy.WOUND_WAIT),
-                RunSettings.policies(ConcurrencyMode.STRICT_2PL));
-    }
-
-    @Test
-    void mvccOffersTwoLevelsAndOnlyDetection() {
-        assertEquals(List.of(IsolationLevel.SNAPSHOT, IsolationLevel.READ_COMMITTED),
-                RunSettings.isolationLevels(ConcurrencyMode.MVCC_SI));
-        assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST), RunSettings.policies(ConcurrencyMode.MVCC_SI));
+    void onlyStrictLockingIsOffered() {
+        assertEquals(List.of(ConcurrencyMode.STRICT_2PL), RunSettings.modes());
+        assertEquals(List.of(IsolationLevel.SERIALIZABLE), RunSettings.isolationLevels(ConcurrencyMode.STRICT_2PL));
+        assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST), RunSettings.policies(ConcurrencyMode.STRICT_2PL));
     }
 
     @Test
     void everyOfferedCombinationIsAccepted() {
-        assertEquals(11, RunSettings.all().size());
+        assertEquals(1, RunSettings.all().size());
     }
 
     @ParameterizedTest
@@ -37,6 +30,7 @@ class RunSettingsTest {
             "STRICT_2PL, SNAPSHOT, DETECT_YOUNGEST",
             "STRICT_2PL, REPEATABLE_READ, DETECT_YOUNGEST",
             "STRICT_2PL, SERIALIZABLE, TIMEOUT",
+            "MVCC_SI, SNAPSHOT, DETECT_YOUNGEST",
             "MVCC_SI, SERIALIZABLE, DETECT_YOUNGEST",
             "MVCC_SI, SNAPSHOT, WAIT_DIE",
             "BASIC_2PL, SERIALIZABLE, DETECT_YOUNGEST",
