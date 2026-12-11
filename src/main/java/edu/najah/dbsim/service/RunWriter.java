@@ -1,11 +1,14 @@
 package edu.najah.dbsim.service;
 
+import edu.najah.dbsim.engine.Analysis;
+import edu.najah.dbsim.engine.Anomaly;
 import edu.najah.dbsim.engine.Engine;
 import edu.najah.dbsim.engine.EngineEvent;
 import edu.najah.dbsim.engine.EngineState;
 import edu.najah.dbsim.engine.OpRef;
 import edu.najah.dbsim.engine.RunSettings;
 import edu.najah.dbsim.engine.StepResult;
+import edu.najah.dbsim.model.EdgeType;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -58,25 +61,29 @@ final class RunWriter {
         }
     }
 
-    /** Saves one step: the run, its transactions, versions, events, locks, edges and deadlocks. */
-    void saveStep(StepResult result) throws SQLException {
+    /** Saves one step: the run, its transactions, versions, events, locks, edges and deadlocks, and the result at the end. */
+    void saveStep(StepResult result, Analysis analysis) throws SQLException {
         EngineState state = result.state();
-        saveRun(state);
+        saveRun(state, analysis);
         saveTransactions(state);
         saveVersions(state);
         saveEvents(state.step(), result.events());
         saveWaitEdges(state);
         saveDeadlocks(state);
+        if (state.finished()) {
+            saveConflicts(analysis);
+            saveAnomalies(state.step(), analysis);
+        }
     }
 
-    private void saveRun(EngineState state) throws SQLException {
+    private void saveRun(EngineState state, Analysis analysis) throws SQLException {
         int changed = update("""
                 UPDATE execution
                 SET current_step = ?, status = ?::execution_status,
-                    finished_at = CASE WHEN ? THEN now() END
+                    finished_at = CASE WHEN ? THEN now() END, is_serializable = ?
                 WHERE execution_id = ? AND current_step = ?""",
                 state.step(), state.finished() ? "COMPLETED" : "RUNNING", state.finished(),
-                runId, state.step() - 1);
+                state.finished() ? (Boolean) analysis.serializable() : null, runId, state.step() - 1);
         if (changed == 0) {
             throw new UserException("This run was changed or deleted in another window. Open it again.");
         }
@@ -150,11 +157,7 @@ final class RunWriter {
             int holder = transaction(edge.holder());
             int item = ids.items().get(edge.item());
             if (edge.detectedStep() == state.step()) {
-                update("""
-                        INSERT INTO dependency_edge (execution_id, source_txn_id, target_txn_id, item_id, edge_type,
-                                                     detected_step, resolved_step)
-                        VALUES (?, ?, ?, ?, 'WAIT_FOR', ?, ?)""",
-                        runId, waiter, holder, item, edge.detectedStep(), edge.resolvedStep());
+                insertEdge(waiter, holder, item, EdgeType.WAIT_FOR, edge.detectedStep(), edge.resolvedStep());
             } else if (edge.resolvedStep() != null && edge.resolvedStep() == state.step()) {
                 update("""
                         UPDATE dependency_edge SET resolved_step = ?
@@ -163,6 +166,21 @@ final class RunWriter {
                         state.step(), runId, waiter, holder, item);
             }
         }
+    }
+
+    private void saveConflicts(Analysis analysis) throws SQLException {
+        for (Analysis.Edge edge : analysis.conflicts()) {
+            insertEdge(transaction(edge.from()), transaction(edge.to()), ids.items().get(edge.item()), edge.type(),
+                    edge.step(), null);
+        }
+    }
+
+    private void insertEdge(int source, int target, int item, EdgeType type, int detected, Integer resolved)
+            throws SQLException {
+        update("""
+                INSERT INTO dependency_edge (execution_id, source_txn_id, target_txn_id, item_id, edge_type,
+                                             detected_step, resolved_step)
+                VALUES (?, ?, ?, ?, ?::edge_type, ?, ?)""", runId, source, target, item, type, detected, resolved);
     }
 
     /** The deadlock and its members must be in one transaction, because a trigger checks them at commit. */
@@ -178,6 +196,19 @@ final class RunWriter {
             int position = 1;
             for (String label : deadlock.cycle()) {
                 update("INSERT INTO deadlock_member VALUES (?, ?, ?, ?)", id, runId, transaction(label), position++);
+            }
+        }
+    }
+
+    private void saveAnomalies(int step, Analysis analysis) throws SQLException {
+        for (Anomaly anomaly : analysis.anomalies()) {
+            int id = insertAndGetId("""
+                    INSERT INTO anomaly (phenomenon, description, detected_step)
+                    VALUES (?::phenomenon, ?, ?) RETURNING anomaly_id""",
+                    anomaly.phenomenon(), anomaly.description(), step);
+            for (var member : anomaly.members().entrySet()) {
+                update("INSERT INTO anomaly_member VALUES (?, ?, ?, ?)",
+                        id, runId, transaction(member.getKey()), member.getValue());
             }
         }
     }

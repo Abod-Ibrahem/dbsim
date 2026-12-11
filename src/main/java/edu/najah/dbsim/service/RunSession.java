@@ -1,6 +1,7 @@
 package edu.najah.dbsim.service;
 
 import edu.najah.dbsim.db.Database;
+import edu.najah.dbsim.engine.Analysis;
 import edu.najah.dbsim.engine.Engine;
 import edu.najah.dbsim.engine.EngineState;
 import edu.najah.dbsim.engine.RunSettings;
@@ -38,7 +39,7 @@ public class RunSession {
         try (Connection connection = database.connect()) {
             connection.setAutoCommit(false);
             try {
-                new RunWriter(connection, runId, ids).saveStep(result);
+                new RunWriter(connection, runId, ids).saveStep(result, engine.analysis());
                 connection.commit();
             } catch (SQLException | RuntimeException e) {
                 connection.rollback();
@@ -73,5 +74,10 @@ public class RunSession {
 
     public synchronized boolean isFinished() {
         return engine.isFinished();
+    }
+
+    /** The result of the finished run, or null before that. */
+    public synchronized Analysis analysis() {
+        return engine.analysis();
     }
 }

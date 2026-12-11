@@ -41,4 +41,12 @@ final class Sim {
                 .map(e -> new TxnDef(e.getKey(), e.getValue())).toList();
         return new SimulationDef(itemDefs, txnDefs, order);
     }
+
+    static Engine finish(SimulationDef def, RunSettings settings) {
+        Engine engine = new Engine(def, settings);
+        while (!engine.isFinished()) {
+            engine.step();
+        }
+        return engine;
+    }
 }
