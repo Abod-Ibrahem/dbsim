@@ -1,9 +1,9 @@
 package edu.najah.dbsim.service;
 
 import edu.najah.dbsim.db.Jpa;
+import edu.najah.dbsim.engine.SimulationValidator;
 import edu.najah.dbsim.model.AppUser;
 import edu.najah.dbsim.model.DataItem;
-import edu.najah.dbsim.model.OpType;
 import edu.najah.dbsim.model.Operation;
 import edu.najah.dbsim.model.SimTransaction;
 import edu.najah.dbsim.model.Simulation;
@@ -54,12 +54,15 @@ public class SimulationService {
     public SimulationDraft load(AppUser user, int id) {
         try (EntityManager em = jpa.createEntityManager()) {
             Simulation simulation = Access.visible(em, user, id);
+            Map<String, String> descriptions = new HashMap<>();
+            simulation.getTransactions().forEach(t -> descriptions.put(t.getLabel(), t.getDescription()));
             return new SimulationDraft(id, simulation.getName(), simulation.getDescription(), simulation.isPublic(),
-                    !Access.mayEdit(user, simulation));
+                    SimulationMapper.toDefinition(simulation), descriptions,
+                    !Access.mayEdit(user, simulation) || hasRuns(em, id));
         }
     }
 
-    /** Saves the name, the description, and whether it is public. Returns the id. */
+    /** Saves everything in one database transaction and returns the id. */
     public int save(AppUser user, SimulationDraft draft) {
         check(user, draft);
         return jpa.inTransaction(em -> {
@@ -67,23 +70,31 @@ public class SimulationService {
             if (draft.id() == null) {
                 simulation = new Simulation();
                 simulation.setOwner(em.getReference(AppUser.class, user.getUserId()));
-                addFirstParts(simulation);
             } else {
                 simulation = Access.editable(em, user, draft.id());
+                if (hasRuns(em, draft.id())) {
+                    throw new UserException("This simulation already has runs. Duplicate it to change it.");
+                }
+                // Delete the old parts first, because the new ones may use the same names and positions.
+                simulation.getTransactions().clear();
+                em.flush();
+                simulation.getItems().clear();
+                em.flush();
             }
             simulation.setName(draft.name().trim());
             simulation.setDescription(draft.description());
             simulation.setPublic(draft.isPublic());
+            SimulationMapper.fill(simulation, draft.definition(), draft.descriptions());
             em.persist(simulation);
+            touch(em, simulation.getSimulationId());
             return simulation.getSimulationId();
         });
     }
 
-    /** A simulation needs at least one item and one transaction, so a new one starts with the smallest correct set. */
-    private static void addFirstParts(Simulation simulation) {
-        simulation.addItem("A", "100");
-        simulation.addTransaction("T1", null).addOperation(OpType.COMMIT, null, null, 1);
-        simulation.addTransaction("T2", null).addOperation(OpType.COMMIT, null, null, 2);
+    /** Updates the row even if only its items or schedule changed, so that the trigger sets updated_at. */
+    private static void touch(EntityManager em, int id) {
+        em.createQuery("UPDATE Simulation s SET s.name = s.name WHERE s.simulationId = :id")
+                .setParameter("id", id).executeUpdate();
     }
 
     private static void check(AppUser user, SimulationDraft draft) {
@@ -92,6 +103,10 @@ public class SimulationService {
         }
         if (draft.isPublic() && !Access.mayPublish(user)) {
             throw new UserException("Only instructors and admins can make a simulation public.");
+        }
+        List<String> problems = SimulationValidator.check(draft.definition());
+        if (!problems.isEmpty()) {
+            throw new UserException(String.join("\n", problems));
         }
     }
 
@@ -136,5 +151,10 @@ public class SimulationService {
             return em.createQuery("DELETE FROM Simulation s WHERE s.simulationId = :id")
                     .setParameter("id", id).executeUpdate();
         });
+    }
+
+    private static boolean hasRuns(EntityManager em, int id) {
+        return em.createQuery("SELECT count(e) FROM Execution e WHERE e.simulation.simulationId = :id", Long.class)
+                .setParameter("id", id).getSingleResult() > 0;
     }
 }

@@ -41,6 +41,8 @@ public class AppContext {
 
     private AppUser user;
     private MainController main;
+    /** The screen next to the menu. */
+    private Controller current;
 
     public AppContext(DbConfig config, Stage stage) {
         this.stage = stage;
@@ -50,6 +52,11 @@ public class AppContext {
         stage.setTitle("DBSim");
         stage.setMinWidth(1000);
         stage.setMinHeight(680);
+        stage.setOnCloseRequest(event -> {
+            if (!mayLeave()) {
+                event.consume();
+            }
+        });
     }
 
     public void close() {
@@ -72,6 +79,7 @@ public class AppContext {
     public void showLogin() {
         user = null;
         main = null;
+        current = null;
         setRoot(load("login").getRoot());
         stage.show();
     }
@@ -100,12 +108,24 @@ public class AppContext {
      * @param setup gives the screen what it needs, such as the simulation to show
      */
     <C extends Controller> void show(String screen, Consumer<C> setup) {
-        main.setContent(load(screen, setup).getRoot());
+        if (!mayLeave()) {
+            return;
+        }
+        FXMLLoader loader = load(screen, setup);
+        current = loader.getController();
+        main.setContent(loader.getRoot());
         main.select(screen);
     }
 
+    /** False if the user wants to stay on the open screen, for example to save first. */
+    private boolean mayLeave() {
+        return current == null || current.mayLeave();
+    }
+
     void logout() {
-        showLogin();
+        if (mayLeave()) {
+            showLogin();
+        }
     }
 
     private FXMLLoader load(String screen) {
