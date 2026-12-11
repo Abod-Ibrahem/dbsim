@@ -10,7 +10,6 @@ import edu.najah.dbsim.service.RunSession;
 import java.util.List;
 import java.util.stream.Collectors;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableRow;
@@ -31,8 +30,9 @@ public class RunController extends Controller {
     @FXML private Button detailsButton;
     @FXML private TableView<OpRef> schedule;
     @FXML private TableView<EngineState.Txn> transactions;
-    @FXML private Label locksTitle;
+    @FXML private Label dataTitle;
     @FXML private TableView<EngineState.Lock> locks;
+    @FXML private TableView<EngineState.Version> versions;
     @FXML private TableView<EventRow> events;
     @FXML private StackPane graphPane;
     @FXML private Label result;
@@ -64,18 +64,23 @@ public class RunController extends Controller {
         Tables.column(transactions, "Commit", 60, t -> Format.text(t.commitTs()));
         Tables.column(transactions, "Note", 180, RunController::note);
 
-        // MVCC uses no locks.
-        boolean locking = session.settings().mode() == ConcurrencyMode.STRICT_2PL;
-        for (Node node : List.of(locksTitle, locks)) {
-            node.setVisible(locking);
-            node.setManaged(locking);
-        }
+        // MVCC uses versions in place of locks.
+        boolean mvcc = session.settings().mode() == ConcurrencyMode.MVCC_SI;
+        dataTitle.setText(mvcc ? "Versions" : "Locks");
+        locks.setVisible(!mvcc);
+        versions.setVisible(mvcc);
         Tables.column(locks, "Item", 60, EngineState.Lock::item);
         Tables.column(locks, "Value", 80, lock -> state.values().get(lock.item()));
         Tables.column(locks, "Held by", 130, lock -> lock.holders().entrySet().stream()
                 .map(e -> e.getKey() + " (" + e.getValue() + ")").collect(Collectors.joining(", ")));
         Tables.column(locks, "Waiting", 130, lock -> lock.queue().stream()
                 .map(r -> r.txn() + " (" + r.mode() + ")").collect(Collectors.joining(", ")));
+
+        Tables.column(versions, "Item", 60, EngineState.Version::item);
+        Tables.column(versions, "Version", 70, EngineState.Version::number);
+        Tables.column(versions, "Value", 90, EngineState.Version::value);
+        Tables.column(versions, "Written by", 90, RunController::writer);
+        Tables.column(versions, "Status", 150, RunController::versionStatus);
 
         Tables.column(events, "Step", 50, EventRow::step);
         Tables.column(events, "Type", 140, row -> Format.name(row.event().type()));
@@ -110,6 +115,18 @@ public class RunController extends Controller {
         return txn.waitingFor().isEmpty() ? "" : "waits for " + String.join(", ", txn.waitingFor());
     }
 
+    static String writer(EngineState.Version version) {
+        return version.writer() == null ? "start" : version.writer();
+    }
+
+    static String versionStatus(EngineState.Version version) {
+        if (version.aborted()) {
+            return "aborted";
+        }
+        return version.commitTs() == null ? "not committed"
+                : version.number() == 0 ? "committed" : "committed in step " + version.commitTs();
+    }
+
     /** How far the run is with this operation. */
     private String progress(OpRef ref) {
         EngineState.Txn txn = state.transaction(ref.txn());
@@ -128,6 +145,7 @@ public class RunController extends Controller {
         schedule.refresh();
         transactions.getItems().setAll(state.transactions());
         locks.getItems().setAll(state.locks());
+        versions.getItems().setAll(state.versions());
         graph.show(state);
         result.setVisible(state.finished());
         result.setManaged(state.finished());
