@@ -44,4 +44,9 @@ public abstract class Controller {
     protected void showRun(int runId) {
         app.<RunDetailsController>show("run_details", details -> details.setRun(runId));
     }
+
+    /** Makes the PDF of a run and opens it. */
+    protected void runPdf(int runId) {
+        background(() -> app.reports.runPdf(app.user(), runId), app::openFile);
+    }
 }

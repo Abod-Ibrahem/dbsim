@@ -5,6 +5,7 @@
     <Label fx:id="title" styleClass="title"/>
     <Label fx:id="summary" wrapText="true" minHeight="-Infinity"/>
     <HBox spacing="8">
+        <Button text="PDF" onAction="#pdf" styleClass="primary"/>
         <Button text="Back" onAction="#back"/>
     </HBox>
     <Label text="Transactions" styleClass="section"/>

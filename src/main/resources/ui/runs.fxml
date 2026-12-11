@@ -8,6 +8,7 @@
         <Button fx:id="openButton" text="Open" onAction="#openRun" styleClass="primary"/>
         <Button fx:id="compareButton" text="Compare" onAction="#compare"/>
         <Button fx:id="continueButton" text="Continue" onAction="#continueRun"/>
+        <Button fx:id="pdfButton" text="PDF" onAction="#pdf"/>
         <Button text="Refresh" onAction="#refresh"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS"/>

@@ -7,14 +7,17 @@ import edu.najah.dbsim.model.AppUser;
 import edu.najah.dbsim.service.AuditService;
 import edu.najah.dbsim.service.AuthService;
 import edu.najah.dbsim.service.Errors;
+import edu.najah.dbsim.service.ReportService;
 import edu.najah.dbsim.service.RunQueries;
 import edu.najah.dbsim.service.RunService;
 import edu.najah.dbsim.service.SimulationService;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import javafx.application.HostServices;
 import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.concurrent.Task;
@@ -34,9 +37,11 @@ public class AppContext {
     final RunService runs;
     final RunQueries runQueries;
     final AuditService audits;
+    final ReportService reports;
 
     private final Jpa jpa;
     private final Stage stage;
+    private final HostServices hostServices;
     /** One thread, so that work is done in the order it was started. */
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "background-work");
@@ -51,8 +56,9 @@ public class AppContext {
     /** The screen next to the menu. */
     private Controller current;
 
-    public AppContext(DbConfig config, Stage stage) {
+    public AppContext(DbConfig config, Stage stage, HostServices hostServices) {
         this.stage = stage;
+        this.hostServices = hostServices;
         jpa = new Jpa(config);
         auth = new AuthService(jpa);
         simulations = new SimulationService(jpa);
@@ -60,6 +66,7 @@ public class AppContext {
         runs = new RunService(jpa, database);
         runQueries = new RunQueries(database);
         audits = new AuditService(jpa, database);
+        reports = new ReportService(database, runQueries, runs);
         stage.setTitle("DBSim");
         stage.setMinWidth(1000);
         stage.setMinHeight(680);
@@ -218,5 +225,10 @@ public class AppContext {
         alert.setTitle("DBSim");
         alert.setHeaderText(null);
         return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
+    }
+
+    /** Opens a file, such as a PDF, in the program the computer uses for it. */
+    void openFile(Path file) {
+        hostServices.showDocument(file.toUri().toString());
     }
 }
