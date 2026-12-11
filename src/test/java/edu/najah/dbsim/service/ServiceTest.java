@@ -19,6 +19,7 @@ abstract class ServiceTest {
     AuthService auth;
     SimulationService simulations;
     RunQueries runQueries;
+    AuditService audits;
     private final List<Integer> userIds = new ArrayList<>();
 
     @BeforeEach
@@ -28,6 +29,7 @@ abstract class ServiceTest {
         auth = new AuthService(jpa);
         simulations = new SimulationService(jpa);
         runQueries = new RunQueries(database);
+        audits = new AuditService(jpa, database);
     }
 
     @AfterEach

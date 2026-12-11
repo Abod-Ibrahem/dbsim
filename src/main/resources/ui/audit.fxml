@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.AuditController" spacing="10">
+    <HBox spacing="16" alignment="BASELINE_LEFT">
+        <Label fx:id="title" styleClass="title"/>
+        <Label fx:id="score" styleClass="score"/>
+    </HBox>
+    <Label fx:id="counts"/>
+    <HBox spacing="8">
+        <Button text="Back" onAction="#back"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+    <HBox fx:id="statusForm" spacing="8" alignment="CENTER_LEFT">
+        <Label text="Status of this finding"/>
+        <ComboBox fx:id="status" prefWidth="160"/>
+        <Button fx:id="statusButton" text="Change status" onAction="#changeStatus"/>
+    </HBox>
+    <HBox spacing="12" prefHeight="150" minHeight="110">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Explanation" styleClass="section"/>
+            <TextArea fx:id="explanation" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="How to fix it (SQL)" styleClass="section"/>
+            <TextArea fx:id="fix" editable="false" wrapText="true" VBox.vgrow="ALWAYS" styleClass="mono"/>
+        </VBox>
+    </HBox>
+</VBox>
