@@ -14,15 +14,17 @@ class RunSettingsTest {
 
     /** Only what the engine can already do is offered. */
     @Test
-    void onlyStrictLockingIsOffered() {
-        assertEquals(List.of(ConcurrencyMode.STRICT_2PL), RunSettings.modes());
+    void lockingAndMvccAreOffered() {
+        assertEquals(List.of(ConcurrencyMode.STRICT_2PL, ConcurrencyMode.MVCC_SI), RunSettings.modes());
         assertEquals(List.of(IsolationLevel.SERIALIZABLE), RunSettings.isolationLevels(ConcurrencyMode.STRICT_2PL));
         assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST), RunSettings.policies(ConcurrencyMode.STRICT_2PL));
+        assertEquals(List.of(IsolationLevel.SNAPSHOT), RunSettings.isolationLevels(ConcurrencyMode.MVCC_SI));
+        assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST), RunSettings.policies(ConcurrencyMode.MVCC_SI));
     }
 
     @Test
     void everyOfferedCombinationIsAccepted() {
-        assertEquals(1, RunSettings.all().size());
+        assertEquals(2, RunSettings.all().size());
     }
 
     @ParameterizedTest
@@ -30,7 +32,6 @@ class RunSettingsTest {
             "STRICT_2PL, SNAPSHOT, DETECT_YOUNGEST",
             "STRICT_2PL, REPEATABLE_READ, DETECT_YOUNGEST",
             "STRICT_2PL, SERIALIZABLE, TIMEOUT",
-            "MVCC_SI, SNAPSHOT, DETECT_YOUNGEST",
             "MVCC_SI, SERIALIZABLE, DETECT_YOUNGEST",
             "MVCC_SI, SNAPSHOT, WAIT_DIE",
             "BASIC_2PL, SERIALIZABLE, DETECT_YOUNGEST",

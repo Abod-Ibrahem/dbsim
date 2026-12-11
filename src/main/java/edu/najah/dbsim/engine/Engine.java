@@ -1,5 +1,6 @@
 package edu.najah.dbsim.engine;
 
+import edu.najah.dbsim.model.ConcurrencyMode;
 import edu.najah.dbsim.model.EventType;
 import edu.najah.dbsim.model.OpOutcome;
 import edu.najah.dbsim.model.TxnStatus;
@@ -38,7 +39,8 @@ public final class Engine {
         this.settings = settings;
         def.transactions().stream().sorted(Comparator.comparing(TxnDef::label, NaturalOrder.LABELS))
                 .forEach(t -> txns.put(t.label(), new Txn(t)));
-        control = new TwoPhaseLocking(this, def);
+        control = settings.mode() == ConcurrencyMode.STRICT_2PL
+                ? new TwoPhaseLocking(this, def) : new Mvcc(this, def);
     }
 
     /** A new engine that has already run this many steps. */

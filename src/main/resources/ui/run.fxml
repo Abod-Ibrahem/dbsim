@@ -21,8 +21,8 @@
         </VBox>
         <VBox spacing="4" HBox.hgrow="ALWAYS" prefWidth="480">
             <Label text="Transactions" styleClass="section"/>
-            <TableView fx:id="transactions" prefHeight="130" minHeight="90"/>
-            <Label text="Locks" styleClass="section"/>
+            <TableView fx:id="transactions" VBox.vgrow="SOMETIMES" prefHeight="130" minHeight="90"/>
+            <Label fx:id="locksTitle" text="Locks" styleClass="section"/>
             <TableView fx:id="locks" VBox.vgrow="ALWAYS" minHeight="80" prefHeight="130"/>
         </VBox>
     </HBox>

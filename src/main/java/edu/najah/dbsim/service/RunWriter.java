@@ -58,11 +58,12 @@ final class RunWriter {
         }
     }
 
-    /** Saves one step: the run, its transactions, events, locks, edges and deadlocks. */
+    /** Saves one step: the run, its transactions, versions, events, locks, edges and deadlocks. */
     void saveStep(StepResult result) throws SQLException {
         EngineState state = result.state();
         saveRun(state);
         saveTransactions(state);
+        saveVersions(state);
         saveEvents(state.step(), result.events());
         saveWaitEdges(state);
         saveDeadlocks(state);
@@ -92,6 +93,25 @@ final class RunWriter {
         }
     }
 
+    /** Version 0 is the starting value. It is in data_item, so it is not saved here. */
+    private void saveVersions(EngineState state) throws SQLException {
+        for (EngineState.Version version : state.versions()) {
+            if (version.number() == 0) {
+                continue;
+            }
+            int item = ids.items().get(version.item());
+            if (version.createdStep() == state.step()) {
+                update("""
+                        INSERT INTO data_version (item_id, execution_id, transaction_id, version_no, value, created_step)
+                        VALUES (?, ?, ?, ?, ?::jsonb, ?)""",
+                        item, runId, transaction(version.writer()), version.number(), version.value(), state.step());
+            } else if (version.commitTs() != null && version.commitTs() == state.step()) {
+                update("UPDATE data_version SET commit_ts = ? WHERE item_id = ? AND execution_id = ? AND version_no = ?",
+                        state.step(), item, runId, version.number());
+            }
+        }
+    }
+
     private void saveEvents(int step, List<EngineEvent> events) throws SQLException {
         for (int i = 0; i < events.size(); i++) {
             EngineEvent event = events.get(i);
@@ -115,9 +135,13 @@ final class RunWriter {
 
     private void saveOperationEvent(int step, int seq, String txn, EngineEvent.OperationInfo op) throws SQLException {
         update("""
-                INSERT INTO operation_event (execution_id, step_no, seq_in_step, operation_id, outcome, value_read)
-                VALUES (?, ?, ?, ?, ?::op_outcome, ?::jsonb)""",
-                runId, step, seq, ids.operations().get(new OpRef(txn, op.seq())), op.outcome(), op.valueRead());
+                INSERT INTO operation_event (execution_id, step_no, seq_in_step, operation_id, outcome, value_read,
+                                             version_id)
+                VALUES (?, ?, ?, ?, ?::op_outcome, ?::jsonb,
+                        (SELECT version_id FROM data_version
+                         WHERE execution_id = ? AND item_id = ? AND version_no = ?))""",
+                runId, step, seq, ids.operations().get(new OpRef(txn, op.seq())), op.outcome(), op.valueRead(),
+                runId, ids.items().get(op.item()), op.versionRead());
     }
 
     private void saveWaitEdges(EngineState state) throws SQLException {

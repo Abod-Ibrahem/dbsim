@@ -50,25 +50,33 @@ class RunServiceTest extends ServiceTest {
         return rows;
     }
 
-    /** The messages may be worded differently, so they are not compared. */
+    /**
+     * The messages may be worded differently, so they are not compared.
+     * Sample runs 3 and 11 keep only the results, without their events and waits.
+     */
     @ParameterizedTest
-    @CsvSource({"1, 1, STRICT_2PL, SERIALIZABLE", "6, 6, STRICT_2PL, SERIALIZABLE"})
-    void savesTheSameStepsAsTheSampleRun(int sampleRun, int simulation, ConcurrencyMode mode, IsolationLevel level)
-            throws Exception {
+    @CsvSource({"1, 1, STRICT_2PL, SERIALIZABLE, true", "6, 6, STRICT_2PL, SERIALIZABLE, true",
+            "3, 1, MVCC_SI, SNAPSHOT, false", "11, 6, MVCC_SI, SNAPSHOT, false"})
+    void savesTheSameStepsAsTheSampleRun(int sampleRun, int simulation, ConcurrencyMode mode, IsolationLevel level,
+                                         boolean withEvents) throws Exception {
         RunSettings settings = new RunSettings(mode, level, DETECT_YOUNGEST);
         int run = finish(runs.start(newStudent(), simulation, settings)).runId();
 
         for (String sql : List.of(
                 """
                 SELECT step_no, seq_in_step, e.transaction_id, e.event_type, o.operation_id, o.outcome,
-                       o.value_read, l.item_id, l.lock_mode, l.lock_action, l.queue_position
+                       o.value_read, v.version_no, l.item_id, l.lock_mode, l.lock_action, l.queue_position
                 FROM execution_event e
                 LEFT JOIN operation_event o USING (execution_id, step_no, seq_in_step)
                 LEFT JOIN lock_event l USING (execution_id, step_no, seq_in_step)
+                LEFT JOIN data_version v ON v.version_id = o.version_id
                 WHERE e.execution_id = ? ORDER BY 1, 2""",
                 """
                 SELECT transaction_id, status, start_ts, commit_ts, abort_reason, next_op_seq
                 FROM transaction_run WHERE execution_id = ? ORDER BY 1""",
+                """
+                SELECT item_id, transaction_id, version_no, value, created_step, commit_ts
+                FROM data_version WHERE execution_id = ? ORDER BY 1, 3""",
                 """
                 SELECT source_txn_id, target_txn_id, item_id, edge_type, detected_step, resolved_step
                 FROM dependency_edge WHERE execution_id = ? AND edge_type = 'WAIT_FOR' ORDER BY 1, 2, 4, 5""",
@@ -77,7 +85,9 @@ class RunServiceTest extends ServiceTest {
                 FROM deadlock d JOIN deadlock_member m USING (deadlock_id)
                 WHERE d.execution_id = ? ORDER BY m.cycle_position""",
                 "SELECT status, current_step, deadlock_policy, concurrency_mode, isolation_level FROM execution WHERE execution_id = ?")) {
-            assertEquals(rows(sql, sampleRun), rows(sql, run), sql);
+            if (withEvents || !(sql.contains("execution_event") || sql.contains("dependency_edge"))) {
+                assertEquals(rows(sql, sampleRun), rows(sql, run), sql);
+            }
         }
     }
 
