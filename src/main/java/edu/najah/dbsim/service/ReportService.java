@@ -21,12 +21,14 @@ public class ReportService {
 
     private final Database database;
     private final RunQueries runs;
+    private final AuditService audits;
     private final RunService runService;
     private final Map<String, JasperReport> compiled = new HashMap<>();
 
-    public ReportService(Database database, RunQueries runs, RunService runService) {
+    public ReportService(Database database, RunQueries runs, AuditService audits, RunService runService) {
         this.database = database;
         this.runs = runs;
+        this.audits = audits;
         this.runService = runService;
     }
 
@@ -39,6 +41,14 @@ public class ReportService {
             parameters.put(part.toUpperCase(), compile("run_" + part));
         }
         return pdf("run", parameters, "dbsim-run-" + runId + "-");
+    }
+
+    public Path auditPdf(AppUser user, int auditId) {
+        audits.get(user, auditId);
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("ID", auditId);
+        parameters.put("FINDINGS", compile("audit_findings"));
+        return pdf("audit", parameters, "dbsim-audit-" + auditId + "-");
     }
 
     private Path pdf(String report, Map<String, Object> parameters, String fileName) {

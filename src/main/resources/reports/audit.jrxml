@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="audit" language="java" pageWidth="595" leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30" pageHeight="842" columnWidth="535" whenNoDataType="AllSectionsNoDetail">
+    <parameter name="ID" class="java.lang.Integer"/>
+    <parameter name="FINDINGS" class="net.sf.jasperreports.engine.JasperReport"/>
+    <query language="sql"><![CDATA[
+        SELECT u.full_name, v.status::text AS status, COALESCE(v.health_score::text || ' / 100', '-') AS score,
+               v.input_level::int AS input_level, to_char(v.created_at, 'YYYY-MM-DD HH24:MI') AS created,
+               v.finding_count, v.critical_count, v.error_count, v.warning_count, v.info_count, v.open_count
+        FROM v_audit_report v JOIN app_user u ON u.user_id = v.owner_id
+        WHERE v.audit_id = $P{ID}]]></query>
+    <field name="full_name" class="java.lang.String"/>
+    <field name="status" class="java.lang.String"/>
+    <field name="score" class="java.lang.String"/>
+    <field name="input_level" class="java.lang.Integer"/>
+    <field name="created" class="java.lang.String"/>
+    <field name="finding_count" class="java.lang.Long"/>
+    <field name="critical_count" class="java.lang.Long"/>
+    <field name="error_count" class="java.lang.Long"/>
+    <field name="warning_count" class="java.lang.Long"/>
+    <field name="info_count" class="java.lang.Long"/>
+    <field name="open_count" class="java.lang.Long"/>
+    <title height="140" >
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="0" width="360" height="26" fontSize="18.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#1F2A3A"><expression><![CDATA["Audit " + $P{ID}]]></expression></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="335" y="0" width="200" height="26" fontSize="16.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#2F5597" hTextAlign="Right"><expression><![CDATA["Score: " + $F{score}]]></expression></element>
+        <element kind="line" x="0" y="32" width="535" height="1" forecolor="#2F5597"/>
+        <element kind="staticText" x="0" y="42" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Owner]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="42" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{full_name}]]></expression></element>
+        <element kind="staticText" x="270" y="42" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Findings]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="42" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{finding_count}]]></expression></element>
+        <element kind="staticText" x="0" y="58" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Date]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="58" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{created}]]></expression></element>
+        <element kind="staticText" x="270" y="58" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Critical]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="58" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{critical_count}]]></expression></element>
+        <element kind="staticText" x="0" y="74" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Status]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="74" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{status}]]></expression></element>
+        <element kind="staticText" x="270" y="74" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Errors]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="74" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{error_count}]]></expression></element>
+        <element kind="staticText" x="0" y="90" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Input level]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="90" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{input_level}]]></expression></element>
+        <element kind="staticText" x="270" y="90" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Warnings]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="90" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{warning_count}]]></expression></element>
+        <element kind="staticText" x="0" y="106" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Still open]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="106" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{open_count}]]></expression></element>
+        <element kind="staticText" x="270" y="106" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Infos]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="106" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{info_count}]]></expression></element>
+    </title>
+    <detail>
+        <band height="22">
+            <element kind="subreport" positionType="Float" x="0" y="0" width="535" height="20"><connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression><expression><![CDATA[$P{FINDINGS}]]></expression><parameter name="ID"><expression><![CDATA[$P{ID}]]></expression></parameter></element>
+        </band>
+    </detail>
+    <pageFooter height="18" >
+        <element kind="staticText" x="0" y="4" width="300" height="12" fontSize="8.0" forecolor="#5B6472"><text><![CDATA[DBSim, An-Najah National University]]></text></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="435" y="4" width="100" height="12" fontSize="8.0" forecolor="#5B6472" hTextAlign="Right"><expression><![CDATA["Page " + $V{PAGE_NUMBER}]]></expression></element>
+    </pageFooter>
+</jasperReport>

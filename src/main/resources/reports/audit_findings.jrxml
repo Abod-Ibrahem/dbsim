@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="audit_findings" language="java" pageWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" pageHeight="842" columnWidth="535" whenNoDataType="NoDataSection">
+    <parameter name="ID" class="java.lang.Integer"/>
+    <query language="sql"><![CDATA[
+        SELECT rule_code, category::text AS category, rule_title, object_ref, severity::text AS severity,
+               replace(status::text, '_', ' ') AS status, explanation, fix_sql
+        FROM v_finding_detail WHERE audit_id = $P{ID}
+        ORDER BY v_finding_detail.category, v_finding_detail.severity DESC, finding_id]]></query>
+    <field name="rule_code" class="java.lang.String"/>
+    <field name="category" class="java.lang.String"/>
+    <field name="rule_title" class="java.lang.String"/>
+    <field name="object_ref" class="java.lang.String"/>
+    <field name="severity" class="java.lang.String"/>
+    <field name="status" class="java.lang.String"/>
+    <field name="explanation" class="java.lang.String"/>
+    <field name="fix_sql" class="java.lang.String"/>
+    <group name="category">
+        <expression><![CDATA[$F{category}]]></expression>
+        <groupHeader>
+            <band height="42">
+                <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="8" width="535" height="18" fontSize="12.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#2F5597"><expression><![CDATA[$F{category}.substring(0, 1) + $F{category}.substring(1).toLowerCase()]]></expression></element>
+                <element kind="staticText" x="0" y="26" width="55" height="13" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Severity]]></text></element>
+                <element kind="staticText" x="60" y="26" width="340" height="13" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Problem]]></text></element>
+                <element kind="staticText" x="445" y="26" width="90" height="13" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Status]]></text></element>
+                <element kind="line" x="0" y="40" width="535" height="1" forecolor="#B9C3D1"/>
+            </band>
+        </groupHeader>
+    </group>
+    <detail>
+        <band height="48" splitType="Prevent">
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="2" width="58" height="13" fontSize="9.0"><expression><![CDATA[$F{severity}]]></expression></element>
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="60" y="2" width="380" height="13" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><expression><![CDATA[$F{rule_code} + "  " + $F{rule_title} + "  (" + $F{object_ref} + ")"]]></expression></element>
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="445" y="2" width="90" height="13" fontSize="9.0"><expression><![CDATA[$F{status}]]></expression></element>
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="60" y="16" width="475" height="13" fontSize="9.0" positionType="Float"><expression><![CDATA[$F{explanation}]]></expression></element>
+            <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="60" y="30" width="475" height="13" fontSize="8.0" fontName="Monospaced" pdfFontName="Courier" forecolor="#34435A" positionType="Float" removeLineWhenBlank="true"><expression><![CDATA[$F{fix_sql}]]></expression></element>
+        </band>
+    </detail>
+    <noData height="30" >
+        <element kind="staticText" x="0" y="8" width="535" height="14" fontSize="9.0"><text><![CDATA[This audit has no findings.]]></text></element>
+    </noData>
+</jasperReport>
