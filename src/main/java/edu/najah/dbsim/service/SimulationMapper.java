@@ -18,6 +18,10 @@ import java.util.Map;
 /** Converts a simulation between the database and the engine. */
 final class SimulationMapper {
 
+    /** The database keys of the parts of a simulation. */
+    record Ids(Map<String, Integer> items, Map<String, Integer> transactions, Map<OpRef, Integer> operations) {
+    }
+
     private SimulationMapper() {
     }
 
@@ -39,6 +43,17 @@ final class SimulationMapper {
     private static OpDef toOperation(Operation o) {
         return new OpDef(o.getSeqInTxn(), o.getOpType(), o.getItem() == null ? null : o.getItem().getItemKey(),
                 o.getPredicate() != null ? o.getPredicate() : o.getWriteValue());
+    }
+
+    static Ids ids(Simulation simulation) {
+        Ids ids = new Ids(new HashMap<>(), new HashMap<>(), new HashMap<>());
+        simulation.getItems().forEach(i -> ids.items().put(i.getItemKey(), i.getItemId()));
+        for (SimTransaction t : simulation.getTransactions()) {
+            ids.transactions().put(t.getLabel(), t.getTransactionId());
+            t.getOperations().forEach(o -> ids.operations().put(
+                    new OpRef(t.getLabel(), o.getSeqInTxn()), o.getOperationId()));
+        }
+        return ids;
     }
 
     /** Adds the parts of the definition to a simulation that has none. */

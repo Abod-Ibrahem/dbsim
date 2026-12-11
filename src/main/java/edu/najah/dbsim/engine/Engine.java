@@ -18,6 +18,8 @@ import java.util.stream.Collectors;
  */
 public final class Engine {
 
+    public static final String VERSION = "1.0.0";
+
     private final SimulationDef def;
     private final Map<String, Txn> txns = new LinkedHashMap<>();
     private final RunSettings settings;
@@ -37,6 +39,15 @@ public final class Engine {
         def.transactions().stream().sorted(Comparator.comparing(TxnDef::label, NaturalOrder.LABELS))
                 .forEach(t -> txns.put(t.label(), new Txn(t)));
         control = new TwoPhaseLocking(this, def);
+    }
+
+    /** A new engine that has already run this many steps. */
+    public static Engine replay(SimulationDef def, RunSettings settings, int steps) {
+        Engine engine = new Engine(def, settings);
+        for (int i = 0; i < steps; i++) {
+            engine.step();
+        }
+        return engine;
     }
 
     public StepResult step() {
