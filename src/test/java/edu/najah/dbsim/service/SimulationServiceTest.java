@@ -2,13 +2,21 @@ package edu.najah.dbsim.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import edu.najah.dbsim.engine.ItemDef;
+import edu.najah.dbsim.engine.OpDef;
+import edu.najah.dbsim.engine.OpRef;
+import edu.najah.dbsim.engine.SimulationDef;
+import edu.najah.dbsim.engine.TxnDef;
 import edu.najah.dbsim.model.AppUser;
+import edu.najah.dbsim.model.OpType;
 import edu.najah.dbsim.model.SimTransaction;
 import edu.najah.dbsim.model.Simulation;
 import jakarta.persistence.EntityManager;
 import java.sql.Connection;
 import java.sql.Statement;
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,7 +27,42 @@ class SimulationServiceTest extends ServiceTest {
     private static final int LOST_UPDATE = 1;
 
     private static SimulationDraft draft(Integer id, String name, boolean isPublic) {
-        return new SimulationDraft(id, name, "A test", isPublic, false);
+        return draft(id, name, isPublic, lostUpdate());
+    }
+
+    private static SimulationDraft draft(Integer id, String name, boolean isPublic, SimulationDef definition) {
+        return new SimulationDraft(id, name, "A test", isPublic, definition, Map.of("T1", "Withdraw 30"), false);
+    }
+
+    private static SimulationDef lostUpdate() {
+        return new SimulationDef(List.of(new ItemDef("A", "100")), List.of(
+                new TxnDef("T1", List.of(new OpDef(1, OpType.READ, "A", null), new OpDef(2, OpType.WRITE, "A", "70"),
+                        new OpDef(3, OpType.COMMIT, null, null))),
+                new TxnDef("T2", List.of(new OpDef(1, OpType.READ, "A", null), new OpDef(2, OpType.WRITE, "A", "50"),
+                        new OpDef(3, OpType.COMMIT, null, null)))),
+                List.of(new OpRef("T1", 1), new OpRef("T2", 1), new OpRef("T1", 2), new OpRef("T2", 2),
+                        new OpRef("T1", 3), new OpRef("T2", 3)));
+    }
+
+    /** The same operations as in lostUpdate, with other items and in another order. */
+    private static SimulationDef changed(String value) {
+        return new SimulationDef(List.of(new ItemDef("A", value), new ItemDef("B", "\"text\"")),
+                lostUpdate().transactions(), List.of(new OpRef("T2", 1), new OpRef("T1", 1), new OpRef("T1", 2),
+                        new OpRef("T2", 2), new OpRef("T1", 3), new OpRef("T2", 3)));
+    }
+
+    private void addRun(AppUser user, int simulation) throws Exception {
+        try (Connection connection = database.connect(); Statement statement = connection.createStatement()) {
+            statement.executeUpdate("""
+                    WITH run AS (
+                        INSERT INTO execution (simulation_id, started_by, concurrency_mode, isolation_level,
+                                               engine_version, status, started_at)
+                        VALUES (%d, %d, 'STRICT_2PL', 'SERIALIZABLE', 'test', 'RUNNING', now())
+                        RETURNING execution_id)
+                    INSERT INTO execution_event (execution_id, step_no, seq_in_step, event_type, message)
+                    SELECT execution_id, 1, 1, 'STATUS_CHANGE', 'test' FROM run""".formatted(simulation,
+                    user.getUserId()));
+        }
     }
 
     private List<String> namesOf(AppUser user) {
@@ -43,13 +86,83 @@ class SimulationServiceTest extends ServiceTest {
     void newSimulationCanBeSavedAndLoaded() {
         AppUser user = newStudent();
         int id = simulations.save(user, draft(null, " Mine ", false));
-        assertEquals(draft(id, "Mine", false), simulations.load(user, id));
+        SimulationDraft loaded = simulations.load(user, id);
+        assertEquals("Mine", loaded.name());
+        assertEquals("A test", loaded.description());
+        assertEquals(lostUpdate(), loaded.definition());
 
         SimulationRow row = simulations.mine(user).getFirst();
         assertEquals("Mine", row.name());
         assertEquals(2, row.transactions());
         assertEquals(0, row.runs());
         assertFalse(row.isPublic());
+    }
+
+    @Test
+    void savingAgainReplacesTheItemsAndTheSchedule() {
+        AppUser user = newStudent();
+        int id = simulations.save(user, draft(null, "Mine", false));
+        simulations.save(user, draft(id, "Mine", false, changed("5")));
+        SimulationDraft loaded = simulations.load(user, id);
+        assertEquals(changed("5"), loaded.definition());
+        assertEquals("Withdraw 30", loaded.descriptions().get("T1"));
+    }
+
+    @Test
+    void changingOnlyTheScheduleUpdatesTheDateOfTheLastChange() {
+        AppUser user = newStudent();
+        int id = simulations.save(user, draft(null, "Mine", false));
+        OffsetDateTime before = simulations.mine(user).getFirst().updatedAt();
+        simulations.save(user, draft(id, "Mine", false, changed("5")));
+        OffsetDateTime after = simulations.mine(user).getFirst().updatedAt();
+        assertTrue(after.isAfter(before), before + " -> " + after);
+    }
+
+    @Test
+    void wrongScheduleCannotBeSaved() {
+        AppUser user = newStudent();
+        SimulationDef wrong = new SimulationDef(lostUpdate().items(), lostUpdate().transactions(),
+                lostUpdate().schedule().reversed());
+        UserException e = assertThrows(UserException.class,
+                () -> simulations.save(user, draft(null, "Mine", false, wrong)));
+        assertTrue(e.getMessage().contains("order of T1"), e.getMessage());
+        assertTrue(simulations.mine(user).isEmpty());
+    }
+
+    @Test
+    void whenTheDatabaseRejectsASaveNothingChanges() {
+        AppUser user = newStudent();
+        int id = simulations.save(user, draft(null, "Mine", false));
+        UserException e = assertThrows(UserException.class,
+                () -> simulations.save(user, draft(id, "Renamed", false, changed("{broken"))));
+        assertTrue(e.getMessage().contains("JSON"), e.getMessage());
+        assertEquals("Mine", simulations.load(user, id).name());
+        assertEquals(lostUpdate(), simulations.load(user, id).definition());
+    }
+
+    @Test
+    void messageOfATriggerIsShownToTheUser() {
+        AppUser user = newStudent();
+        int id = simulations.save(user, draft(null, "Mine", false));
+        UserException e = assertThrows(UserException.class, () -> jpa.inTransaction(em -> {
+            Simulation simulation = em.find(Simulation.class, id);
+            simulation.getTransactions().getFirst().getOperations().getFirst().setSchedulePosition(2);
+            return null;
+        }));
+        assertTrue(e.getMessage().contains("Schedule position 2 is already used"), e.getMessage());
+    }
+
+    @Test
+    void simulationWithRunsIsReadOnlyButCanBeCopied() throws Exception {
+        AppUser user = newStudent();
+        int id = simulations.save(user, draft(null, "Mine", false));
+        assertFalse(simulations.load(user, id).readOnly());
+        addRun(user, id);
+        assertTrue(simulations.load(user, id).readOnly());
+        UserException e = assertThrows(UserException.class,
+                () -> simulations.save(user, draft(id, "Mine", false, changed("5"))));
+        assertTrue(e.getMessage().contains("already has runs"), e.getMessage());
+        assertFalse(simulations.load(user, simulations.copy(user, id)).readOnly());
     }
 
     @Test
@@ -156,16 +269,7 @@ class SimulationServiceTest extends ServiceTest {
     void ownerCanDeleteASimulationWithItsRuns() throws Exception {
         AppUser user = newStudent();
         int id = simulations.copy(user, LOST_UPDATE);
-        try (Connection connection = database.connect(); Statement statement = connection.createStatement()) {
-            statement.executeUpdate("""
-                    WITH run AS (
-                        INSERT INTO execution (simulation_id, started_by, concurrency_mode, isolation_level,
-                                               engine_version, status, started_at)
-                        VALUES (%d, %d, 'STRICT_2PL', 'SERIALIZABLE', 'test', 'RUNNING', now())
-                        RETURNING execution_id)
-                    INSERT INTO execution_event (execution_id, step_no, seq_in_step, event_type, message)
-                    SELECT execution_id, 1, 1, 'STATUS_CHANGE', 'test' FROM run""".formatted(id, user.getUserId()));
-        }
+        addRun(user, id);
         assertEquals(1, simulations.mine(user).getFirst().runs());
         simulations.delete(user, id);
         assertTrue(simulations.mine(user).isEmpty());

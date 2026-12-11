@@ -6,6 +6,7 @@
     <Label text="Ready-made simulations. Use one to get your own private copy." styleClass="hint"/>
     <HBox spacing="8">
         <Button fx:id="useButton" text="Use template" onAction="#use" styleClass="primary"/>
+        <Button fx:id="viewButton" text="View" onAction="#view"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
 </VBox>

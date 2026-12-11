@@ -12,6 +12,11 @@ public abstract class Controller {
     protected void open() {
     }
 
+    /** Called before another screen is shown. Return false to stay here. */
+    protected boolean mayLeave() {
+        return true;
+    }
+
     /** Runs slow work without freezing the window, then gives the result to done. Errors are shown to the user. */
     protected <T> void background(Supplier<T> work, Consumer<T> done) {
         app.background(work, done, () -> { });

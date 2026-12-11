@@ -3,13 +3,64 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.EditorController" spacing="10">
     <Label fx:id="title" text="New simulation" styleClass="title"/>
-    <Label text="Name" labelFor="$name"/>
-    <TextField fx:id="name" maxWidth="400"/>
-    <Label text="Description" labelFor="$description"/>
-    <TextField fx:id="description" maxWidth="700"/>
-    <CheckBox fx:id="isPublic" text="Public: everyone can use it as a template"/>
+    <HBox fx:id="banner" spacing="10" alignment="CENTER_LEFT" styleClass="banner" visible="false" managed="false">
+        <Label text="You cannot change this simulation, because it is not yours or it already has runs." wrapText="true"/>
+        <Button text="Duplicate" onAction="#duplicate"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Name"/>
+        <TextField fx:id="name" prefWidth="260"/>
+        <Label text="Description"/>
+        <TextField fx:id="description" HBox.hgrow="ALWAYS"/>
+        <CheckBox fx:id="isPublic" text="Public template"/>
+    </HBox>
+    <HBox spacing="14" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" prefWidth="280" minWidth="280">
+            <Label text="Items" styleClass="section"/>
+            <TableView fx:id="itemTable" prefHeight="170" minHeight="110"/>
+            <VBox fx:id="itemForm" spacing="6">
+                <HBox spacing="6">
+                    <TextField fx:id="itemKey" promptText="Name, such as A" prefWidth="135"/>
+                    <TextField fx:id="itemValue" promptText="Value, such as 100" prefWidth="140"/>
+                </HBox>
+                <HBox spacing="6">
+                    <Button text="Add" onAction="#addItem"/>
+                    <Button fx:id="changeItemButton" text="Change" onAction="#changeItem"/>
+                    <Button fx:id="removeItemButton" text="Remove" onAction="#removeItem"/>
+                </HBox>
+            </VBox>
+            <Label text="Transactions" styleClass="section"/>
+            <ListView fx:id="txnList" prefHeight="110" minHeight="80" VBox.vgrow="ALWAYS"/>
+            <HBox fx:id="txnButtons" spacing="6">
+                <Button text="Add" onAction="#addTxn"/>
+                <Button fx:id="removeTxnButton" text="Remove" onAction="#removeTxn"/>
+            </HBox>
+        </VBox>
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <Label text="Schedule" styleClass="section"/>
+            <TableView fx:id="schedule" VBox.vgrow="ALWAYS" styleClass="mono"/>
+            <VBox fx:id="stepForm" spacing="6">
+                <HBox spacing="6" alignment="CENTER_LEFT">
+                    <ComboBox fx:id="stepTxn" prefWidth="80"/>
+                    <ComboBox fx:id="stepType" prefWidth="110"/>
+                    <ComboBox fx:id="stepItem" prefWidth="90"/>
+                    <TextField fx:id="stepValue" promptText="New value" prefWidth="130"/>
+                    <Button fx:id="addStepButton" text="Add operation" onAction="#addStep" styleClass="primary"/>
+                    <Button fx:id="changeStepButton" text="Change" onAction="#changeStep"/>
+                </HBox>
+                <HBox spacing="6">
+                    <Button fx:id="upButton" text="Move up" onAction="#moveUp"/>
+                    <Button fx:id="downButton" text="Move down" onAction="#moveDown"/>
+                    <Button fx:id="removeStepButton" text="Remove" onAction="#removeStep"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </HBox>
+    <ScrollPane maxHeight="80" minHeight="46" fitToWidth="true" styleClass="plain-scroll">
+        <Label fx:id="problems" wrapText="true"/>
+    </ScrollPane>
     <HBox spacing="8">
         <Button fx:id="saveButton" text="Save" onAction="#save" styleClass="primary"/>
-        <Button text="Back" onAction="#back"/>
+        <Button text="Back" onAction="#cancel"/>
     </HBox>
 </VBox>

@@ -32,3 +32,9 @@
 }
 .menu .button:hover, .menu .button:focused { -fx-background-color: #2b4064; }
 .menu .button.selected { -fx-background-color: #2f5597; -fx-font-weight: bold; }
+
+.section { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #34435a; }
+.good { -fx-text-fill: #23682a; }
+.banner { -fx-background-color: #fff4d6; -fx-background-radius: 6; -fx-padding: 8 12; }
+.mono { -fx-font-family: "Consolas", "Menlo", monospace; }
+.plain-scroll, .plain-scroll > .viewport { -fx-background-color: transparent; }

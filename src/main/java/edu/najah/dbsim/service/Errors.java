@@ -42,6 +42,7 @@ public final class Errors {
             case "email_address_check" -> "This is not a correct email address.";
             case "uq_simulation_owner_name" -> "You already have a simulation with this name.";
             default -> switch (String.valueOf(error.getSQLState())) {
+                case "22P02" -> "A value is not correct JSON. Write a number, a text, true, false, or {\"name\": value}.";
                 case "22001" -> "A text is too long.";
                 default -> "The database rejected this:\n" + server.getMessage();
             };

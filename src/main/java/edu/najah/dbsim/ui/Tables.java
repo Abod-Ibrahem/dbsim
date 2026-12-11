@@ -1,10 +1,12 @@
 package edu.najah.dbsim.ui;
 
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
@@ -45,5 +47,37 @@ final class Tables {
         for (Node button : buttons) {
             button.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         }
+    }
+
+    /** A schedule as in textbooks: one line per operation and one column per transaction. */
+    static <S> void schedule(TableView<S> table, List<String> labels, Function<S, String> txn,
+                             Function<S, String> operation) {
+        table.getColumns().clear();
+        TableColumn<S, Object> number = column(table, "#", 40, row -> "");
+        number.setCellFactory(c -> new TableCell<>() {
+            @Override
+            protected void updateItem(Object item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : String.valueOf(getIndex() + 1));
+            }
+        });
+        for (int i = 0; i < labels.size(); i++) {
+            String label = labels.get(i);
+            TableColumn<S, String> column = column(table, label, 130,
+                    row -> label.equals(txn.apply(row)) ? operation.apply(row) : "");
+            String style = "-fx-text-fill: " + Format.txnColor(i) + "; -fx-font-weight: bold;";
+            column.setCellFactory(c -> new TableCell<>() {
+                @Override
+                protected void updateItem(String text, boolean empty) {
+                    super.updateItem(text, empty);
+                    setText(empty ? null : text);
+                    setStyle(isSelected() ? "-fx-font-weight: bold;" : style);
+                }
+            });
+        }
+        table.getColumns().forEach(column -> {
+            column.setSortable(false);
+            column.setReorderable(false);
+        });
     }
 }
