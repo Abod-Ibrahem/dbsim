@@ -6,6 +6,7 @@ import edu.najah.dbsim.db.Jpa;
 import edu.najah.dbsim.model.AppUser;
 import edu.najah.dbsim.service.AuditService;
 import edu.najah.dbsim.service.AuthService;
+import edu.najah.dbsim.service.DatabaseTools;
 import edu.najah.dbsim.service.Errors;
 import edu.najah.dbsim.service.ReportService;
 import edu.najah.dbsim.service.RunQueries;
@@ -38,6 +39,7 @@ public class AppContext {
     final RunQueries runQueries;
     final AuditService audits;
     final ReportService reports;
+    final DatabaseTools databaseTools;
 
     private final Jpa jpa;
     private final Stage stage;
@@ -67,6 +69,7 @@ public class AppContext {
         runQueries = new RunQueries(database);
         audits = new AuditService(jpa, database);
         reports = new ReportService(database, runQueries, audits, runs);
+        databaseTools = new DatabaseTools(database);
         stage.setTitle("DBSim");
         stage.setMinWidth(1000);
         stage.setMinHeight(680);

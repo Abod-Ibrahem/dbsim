@@ -31,6 +31,7 @@
 .button.primary { -fx-base: #2f5597; -fx-text-fill: white; -fx-font-weight: bold; }
 
 .content { -fx-padding: 18 22; }
+.tab-body { -fx-padding: 14 4; }
 .menu { -fx-background-color: #1f2f4a; -fx-padding: 18 12; }
 .menu-brand { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white; }
 .menu-user { -fx-text-fill: white; -fx-padding: 10 0 0 0; }

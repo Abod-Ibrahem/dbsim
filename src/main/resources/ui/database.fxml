@@ -1,6 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" spacing="10">
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.DatabaseController" spacing="10">
     <Label text="Database" styleClass="title"/>
+    <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+        <Tab text="Views">
+            <VBox spacing="10" styleClass="tab-body">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="View"/>
+                    <ComboBox fx:id="view" onAction="#showView" prefWidth="220"/>
+                    <Button text="Refresh" onAction="#showView"/>
+                </HBox>
+                <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </Tab>
+        <Tab text="Functions">
+            <VBox spacing="12" styleClass="tab-body">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Function"/>
+                    <ComboBox fx:id="function" onAction="#chooseFunction" prefWidth="230"/>
+                    <Label text="Number of the audit or run"/>
+                    <ComboBox fx:id="functionId" prefWidth="90"/>
+                    <Button fx:id="callButton" text="Call" onAction="#callFunction" styleClass="primary"/>
+                </HBox>
+                <Label fx:id="functionSql" styleClass="mono"/>
+                <Label fx:id="functionResult" styleClass="score"/>
+            </VBox>
+        </Tab>
+        <Tab text="Triggers">
+            <VBox spacing="12" styleClass="tab-body">
+                <Label text="The events of a saved run may never change. A trigger in the database checks this, so this button does not work on purpose." wrapText="true"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Run"/>
+                    <ComboBox fx:id="runId" prefWidth="90"/>
+                    <Button fx:id="tryButton" text="Try to change its events" onAction="#tryTrigger" styleClass="primary"/>
+                </HBox>
+                <Label text="UPDATE execution_event SET message = 'changed' WHERE execution_id = ?" styleClass="mono"/>
+                <Label fx:id="triggerResult" styleClass="bad" wrapText="true"/>
+            </VBox>
+        </Tab>
+    </TabPane>
 </VBox>
