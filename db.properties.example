@@ -1,0 +1,4 @@
+# Copy this file to db.properties and write the password of dbsim_app.
+db.url=jdbc:postgresql://localhost:5432/dbsim_design?currentSchema=dbsim
+db.user=dbsim_app
+db.password=
