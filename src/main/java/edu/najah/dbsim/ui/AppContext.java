@@ -1,10 +1,12 @@
 package edu.najah.dbsim.ui;
 
+import edu.najah.dbsim.db.Database;
 import edu.najah.dbsim.db.DbConfig;
 import edu.najah.dbsim.db.Jpa;
 import edu.najah.dbsim.model.AppUser;
 import edu.najah.dbsim.service.AuthService;
 import edu.najah.dbsim.service.Errors;
+import edu.najah.dbsim.service.RunQueries;
 import edu.najah.dbsim.service.SimulationService;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
@@ -27,6 +29,7 @@ public class AppContext {
 
     final AuthService auth;
     final SimulationService simulations;
+    final RunQueries runQueries;
 
     private final Jpa jpa;
     private final Stage stage;
@@ -49,6 +52,7 @@ public class AppContext {
         jpa = new Jpa(config);
         auth = new AuthService(jpa);
         simulations = new SimulationService(jpa);
+        runQueries = new RunQueries(new Database(config));
         stage.setTitle("DBSim");
         stage.setMinWidth(1000);
         stage.setMinHeight(680);

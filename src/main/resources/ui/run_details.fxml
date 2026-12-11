@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.RunDetailsController" spacing="8">
+    <Label fx:id="title" styleClass="title"/>
+    <Label fx:id="summary" wrapText="true" minHeight="-Infinity"/>
+    <HBox spacing="8">
+        <Button text="Back" onAction="#back"/>
+    </HBox>
+    <Label text="Transactions" styleClass="section"/>
+    <TableView fx:id="transactions" prefHeight="120" minHeight="80"/>
+    <Label text="Events" styleClass="section"/>
+    <TableView fx:id="events" VBox.vgrow="ALWAYS" minHeight="120"/>
+    <HBox spacing="12">
+        <VBox spacing="4" prefWidth="360">
+            <Label text="Deadlocks" styleClass="section"/>
+            <TableView fx:id="deadlocks" prefHeight="110" minHeight="80"/>
+        </VBox>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Anomalies" styleClass="section"/>
+            <TableView fx:id="anomalies" prefHeight="110" minHeight="80"/>
+        </VBox>
+    </HBox>
+</VBox>

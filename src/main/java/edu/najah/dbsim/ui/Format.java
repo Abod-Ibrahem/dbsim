@@ -25,12 +25,23 @@ final class Format {
 
     /** READ_COMMITTED becomes "Read Committed". */
     static String name(Enum<?> label) {
-        StringBuilder words = new StringBuilder();
-        for (String word : label.name().split("_")) {
-            words.append(words.isEmpty() ? "" : " ").append(word.charAt(0))
-                    .append(word.substring(1).toLowerCase());
-        }
-        return words.toString();
+        return switch (label.name()) {
+            case "STRICT_2PL" -> "Strict 2PL";
+            case "BASIC_2PL" -> "Basic 2PL";
+            case "MVCC_SI" -> "MVCC";
+            case "MVCC_SSI" -> "MVCC (SSI)";
+            case "DETECT_YOUNGEST" -> "Detect, abort the youngest";
+            case "WAIT_DIE" -> "Wait-Die";
+            case "WOUND_WAIT" -> "Wound-Wait";
+            default -> {
+                StringBuilder words = new StringBuilder();
+                for (String word : label.name().split("_")) {
+                    words.append(words.isEmpty() ? "" : " ").append(word.charAt(0))
+                            .append(word.substring(1).toLowerCase());
+                }
+                yield words.toString();
+            }
+        };
     }
 
     /** Every transaction has its own colour on all screens. */

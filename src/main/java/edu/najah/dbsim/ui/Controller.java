@@ -26,4 +26,9 @@ public abstract class Controller {
     protected void editSimulation(Integer simulationId) {
         app.<EditorController>show("editor", editor -> editor.setSimulation(simulationId));
     }
+
+    /** Opens a saved run. */
+    protected void showRun(int runId) {
+        app.<RunDetailsController>show("run_details", details -> details.setRun(runId));
+    }
 }
