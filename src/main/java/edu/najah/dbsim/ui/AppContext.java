@@ -10,6 +10,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.concurrent.Task;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -32,7 +34,10 @@ public class AppContext {
         return thread;
     });
 
+    private final ReadOnlyIntegerWrapper runningTasks = new ReadOnlyIntegerWrapper();
+
     private AppUser user;
+    private MainController main;
 
     public AppContext(DbConfig config, Stage stage) {
         this.stage = stage;
@@ -53,39 +58,59 @@ public class AppContext {
         return user;
     }
 
+    /** Greater than 0 while something runs in the background. */
+    ReadOnlyIntegerProperty runningTasks() {
+        return runningTasks.getReadOnlyProperty();
+    }
+
     // ---- Moving between screens ----
 
     public void showLogin() {
         user = null;
-        show("login");
+        main = null;
+        setRoot(load("login").getRoot());
         stage.show();
     }
 
     void showRegister() {
-        show("register");
+        setRoot(load("register").getRoot());
     }
 
     /** Remembers who is logged in until they log out. */
     void showMain(AppUser loggedIn) {
         user = loggedIn;
-        show("main");
+        FXMLLoader loader = load("main");
+        main = loader.getController();
+        setRoot(loader.getRoot());
+        main.openFirst();
+    }
+
+    /** Shows a screen inside the main window, next to the menu. */
+    void show(String screen) {
+        main.setContent(load(screen).getRoot());
+        main.select(screen);
     }
 
     void logout() {
         showLogin();
     }
 
-    private void show(String screen) {
+    private FXMLLoader load(String screen) {
         FXMLLoader loader = new FXMLLoader(AppContext.class.getResource("/ui/" + screen + ".fxml"));
-        Parent root;
         try {
-            root = loader.load();
+            loader.load();
         } catch (IOException e) {
             throw new IllegalStateException("The screen " + screen + " cannot be opened", e);
         }
         Controller controller = loader.getController();
-        controller.app = this;
-        controller.open();
+        if (controller != null) {
+            controller.app = this;
+            controller.open();
+        }
+        return loader;
+    }
+
+    private void setRoot(Parent root) {
         if (stage.getScene() == null) {
             stage.setScene(new Scene(root, 1240, 800));
         } else {
@@ -109,6 +134,7 @@ public class AppContext {
             }
         };
         task.setOnSucceeded(event -> {
+            runningTasks.set(runningTasks.get() - 1);
             try {
                 done.accept(task.getValue());
             } finally {
@@ -116,9 +142,11 @@ public class AppContext {
             }
         });
         task.setOnFailed(event -> {
+            runningTasks.set(runningTasks.get() - 1);
             atEnd.run();
             showError(task.getException());
         });
+        runningTasks.set(runningTasks.get() + 1);
         worker.execute(task);
     }
 

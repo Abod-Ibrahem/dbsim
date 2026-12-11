@@ -17,3 +17,18 @@
 .hint { -fx-text-fill: #5b6472; }
 .bad { -fx-text-fill: #b71c1c; }
 .button.primary { -fx-base: #2f5597; -fx-text-fill: white; -fx-font-weight: bold; }
+
+.content { -fx-padding: 18 22; }
+.menu { -fx-background-color: #1f2f4a; -fx-padding: 18 12; }
+.menu-brand { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white; }
+.menu-user { -fx-text-fill: white; -fx-padding: 10 0 0 0; }
+.menu-role { -fx-text-fill: #b9c7de; -fx-padding: 0 0 12 0; }
+.menu .button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e4ebf6;
+    -fx-alignment: center-left;
+    -fx-padding: 9 12;
+    -fx-background-radius: 6;
+}
+.menu .button:hover, .menu .button:focused { -fx-background-color: #2b4064; }
+.menu .button.selected { -fx-background-color: #2f5597; -fx-font-weight: bold; }
