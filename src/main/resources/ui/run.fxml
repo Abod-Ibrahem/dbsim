@@ -26,6 +26,14 @@
             <TableView fx:id="locks" VBox.vgrow="ALWAYS" minHeight="80" prefHeight="130"/>
         </VBox>
     </HBox>
-    <Label text="Events" styleClass="section"/>
-    <TableView fx:id="events" VBox.vgrow="ALWAYS" minHeight="120"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="4" HBox.hgrow="ALWAYS" prefWidth="560">
+            <Label text="Events" styleClass="section"/>
+            <TableView fx:id="events" VBox.vgrow="ALWAYS" minHeight="120"/>
+        </VBox>
+        <VBox spacing="4" HBox.hgrow="ALWAYS" prefWidth="340">
+            <Label text="Who waits for whom" styleClass="section"/>
+            <StackPane fx:id="graphPane" VBox.vgrow="ALWAYS" styleClass="graph" minHeight="150"/>
+        </VBox>
+    </HBox>
 </VBox>

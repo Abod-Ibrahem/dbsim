@@ -24,6 +24,7 @@
     -fx-padding: 8 12;
     -fx-font-weight: bold;
 }
+.graph { -fx-background-color: white; -fx-border-color: #c9d1dc; }
 .table-row-cell.new-event { -fx-background-color: #e3ecfa; }
 .table-row-cell.new-event:selected { -fx-background-color: -fx-accent; }
 .button.primary { -fx-base: #2f5597; -fx-text-fill: white; -fx-font-weight: bold; }
