@@ -18,6 +18,7 @@ abstract class ServiceTest {
     Jpa jpa;
     AuthService auth;
     SimulationService simulations;
+    RunQueries runQueries;
     private final List<Integer> userIds = new ArrayList<>();
 
     @BeforeEach
@@ -26,6 +27,7 @@ abstract class ServiceTest {
         jpa = new Jpa(TestDatabase.config());
         auth = new AuthService(jpa);
         simulations = new SimulationService(jpa);
+        runQueries = new RunQueries(database);
     }
 
     @AfterEach
