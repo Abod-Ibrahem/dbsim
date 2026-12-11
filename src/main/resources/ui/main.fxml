@@ -1,9 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.MainController" stylesheets="@/ui/app.css" styleClass="page">
-    <VBox styleClass="card" spacing="16" maxWidth="380" maxHeight="-Infinity">
-        <Label fx:id="userName" styleClass="title" wrapText="true"/>
-        <Button text="Log out" onAction="#logout" maxWidth="Infinity"/>
-    </VBox>
-</StackPane>
+<?import java.lang.String?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.MainController" stylesheets="@/ui/app.css" styleClass="page">
+    <left>
+        <VBox fx:id="menu" styleClass="menu" prefWidth="190" spacing="4">
+            <Label text="DBSim" styleClass="menu-brand"/>
+            <Label fx:id="userName" styleClass="menu-user" wrapText="true"/>
+            <Label fx:id="userRole" styleClass="menu-role"/>
+            <Button text="Templates" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="templates"/></userData></Button>
+            <Button text="My simulations" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="simulations"/></userData></Button>
+            <Button text="Runs" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="runs"/></userData></Button>
+            <Button text="Audits" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="audits"/></userData></Button>
+            <Button text="Database" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="database"/></userData></Button>
+            <Region VBox.vgrow="ALWAYS"/>
+            <ProgressBar fx:id="busy" maxWidth="Infinity" prefHeight="8"/>
+            <Button text="Log out" onAction="#logout" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+    <center>
+        <StackPane fx:id="content" styleClass="content"/>
+    </center>
+</BorderPane>

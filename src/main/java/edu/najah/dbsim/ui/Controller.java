@@ -1,5 +1,8 @@
 package edu.najah.dbsim.ui;
 
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
 /** The base of all screens. */
 public abstract class Controller {
 
@@ -7,5 +10,10 @@ public abstract class Controller {
 
     /** Called when the screen is ready to be shown. */
     protected void open() {
+    }
+
+    /** Runs slow work without freezing the window, then gives the result to done. Errors are shown to the user. */
+    protected <T> void background(Supplier<T> work, Consumer<T> done) {
+        app.background(work, done, () -> { });
     }
 }
