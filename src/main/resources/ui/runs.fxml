@@ -3,8 +3,10 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.RunsController" spacing="10">
     <Label text="Saved runs" styleClass="title"/>
+    <Label text="To compare two runs of the same simulation, select both: hold Ctrl and click." styleClass="hint"/>
     <HBox spacing="8">
         <Button fx:id="openButton" text="Open" onAction="#openRun" styleClass="primary"/>
+        <Button fx:id="compareButton" text="Compare" onAction="#compare"/>
         <Button fx:id="continueButton" text="Continue" onAction="#continueRun"/>
         <Button text="Refresh" onAction="#refresh"/>
     </HBox>
