@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" spacing="10">
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.AuditsController" spacing="10">
     <Label text="Audits" styleClass="title"/>
+    <Label text="Checks of database designs. The score starts at 100, and open problems lower it." styleClass="hint"/>
+    <HBox spacing="8"><Button fx:id="openButton" text="Open" onAction="#openAudit" styleClass="primary"/></HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
 </VBox>
