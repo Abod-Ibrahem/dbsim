@@ -13,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.StackPane;
 
 /** Runs a simulation step by step. */
 public class RunController extends Controller {
@@ -30,8 +31,10 @@ public class RunController extends Controller {
     @FXML private TableView<EngineState.Txn> transactions;
     @FXML private TableView<EngineState.Lock> locks;
     @FXML private TableView<EventRow> events;
+    @FXML private StackPane graphPane;
     @FXML private Label result;
 
+    private final GraphCanvas graph = new GraphCanvas();
     private RunSession session;
     private EngineState state;
     private boolean left;
@@ -71,6 +74,9 @@ public class RunController extends Controller {
         Tables.empty(events, "Press Next step.");
         highlightNewEvents();
 
+        graphPane.getChildren().add(graph);
+        graph.widthProperty().bind(graphPane.widthProperty());
+        graph.heightProperty().bind(graphPane.heightProperty());
         show(session.state());
         enableButtons(true);
     }
@@ -113,6 +119,7 @@ public class RunController extends Controller {
         schedule.refresh();
         transactions.getItems().setAll(state.transactions());
         locks.getItems().setAll(state.locks());
+        graph.show(state);
         result.setVisible(state.finished());
         result.setManaged(state.finished());
         if (state.finished()) {
