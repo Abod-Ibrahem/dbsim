@@ -3,6 +3,11 @@
     <!-- The address, user and password come from db.properties (see the class Jpa). -->
     <persistence-unit name="dbsim" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <class>edu.najah.dbsim.model.AppUser</class>
+        <class>edu.najah.dbsim.model.Simulation</class>
+        <class>edu.najah.dbsim.model.DataItem</class>
+        <class>edu.najah.dbsim.model.SimTransaction</class>
+        <class>edu.najah.dbsim.model.Operation</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
     </persistence-unit>
 </persistence>
