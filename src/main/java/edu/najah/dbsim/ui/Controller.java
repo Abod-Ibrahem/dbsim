@@ -16,4 +16,9 @@ public abstract class Controller {
     protected <T> void background(Supplier<T> work, Consumer<T> done) {
         app.background(work, done, () -> { });
     }
+
+    /** Opens the editor. The id is null for a new simulation. */
+    protected void editSimulation(Integer simulationId) {
+        app.<EditorController>show("editor", editor -> editor.setSimulation(simulationId));
+    }
 }

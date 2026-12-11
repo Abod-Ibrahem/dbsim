@@ -5,6 +5,7 @@ import edu.najah.dbsim.db.Jpa;
 import edu.najah.dbsim.model.AppUser;
 import edu.najah.dbsim.service.AuthService;
 import edu.najah.dbsim.service.Errors;
+import edu.najah.dbsim.service.SimulationService;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -17,6 +18,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
@@ -24,6 +26,7 @@ import javafx.stage.Stage;
 public class AppContext {
 
     final AuthService auth;
+    final SimulationService simulations;
 
     private final Jpa jpa;
     private final Stage stage;
@@ -43,6 +46,7 @@ public class AppContext {
         this.stage = stage;
         jpa = new Jpa(config);
         auth = new AuthService(jpa);
+        simulations = new SimulationService(jpa);
         stage.setTitle("DBSim");
         stage.setMinWidth(1000);
         stage.setMinHeight(680);
@@ -87,7 +91,16 @@ public class AppContext {
 
     /** Shows a screen inside the main window, next to the menu. */
     void show(String screen) {
-        main.setContent(load(screen).getRoot());
+        show(screen, controller -> { });
+    }
+
+    /**
+     * Shows a screen inside the main window, next to the menu.
+     *
+     * @param setup gives the screen what it needs, such as the simulation to show
+     */
+    <C extends Controller> void show(String screen, Consumer<C> setup) {
+        main.setContent(load(screen, setup).getRoot());
         main.select(screen);
     }
 
@@ -96,15 +109,20 @@ public class AppContext {
     }
 
     private FXMLLoader load(String screen) {
+        return load(screen, controller -> { });
+    }
+
+    private <C extends Controller> FXMLLoader load(String screen, Consumer<C> setup) {
         FXMLLoader loader = new FXMLLoader(AppContext.class.getResource("/ui/" + screen + ".fxml"));
         try {
             loader.load();
         } catch (IOException e) {
             throw new IllegalStateException("The screen " + screen + " cannot be opened", e);
         }
-        Controller controller = loader.getController();
+        C controller = loader.getController();
         if (controller != null) {
             controller.app = this;
+            setup.accept(controller);
             controller.open();
         }
         return loader;
@@ -157,5 +175,13 @@ public class AppContext {
         alert.setHeaderText("This did not work");
         alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
         alert.showAndWait();
+    }
+
+    boolean confirm(String question) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, question, ButtonType.YES, ButtonType.NO);
+        alert.initOwner(stage);
+        alert.setTitle("DBSim");
+        alert.setHeaderText(null);
+        return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
     }
 }
