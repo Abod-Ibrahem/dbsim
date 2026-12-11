@@ -40,7 +40,7 @@ public final class Engine {
         def.transactions().stream().sorted(Comparator.comparing(TxnDef::label, NaturalOrder.LABELS))
                 .forEach(t -> txns.put(t.label(), new Txn(t)));
         control = settings.mode() == ConcurrencyMode.STRICT_2PL
-                ? new TwoPhaseLocking(this, def) : new Mvcc(this, def);
+                ? new TwoPhaseLocking(this, def, settings.isolation()) : new Mvcc(this, def, settings.isolation());
     }
 
     /** A new engine that has already run this many steps. */

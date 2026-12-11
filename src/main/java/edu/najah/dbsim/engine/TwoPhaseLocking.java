@@ -1,6 +1,7 @@
 package edu.najah.dbsim.engine;
 
 import edu.najah.dbsim.model.EventType;
+import edu.najah.dbsim.model.IsolationLevel;
 import edu.najah.dbsim.model.LockAction;
 import edu.najah.dbsim.model.LockMode;
 import edu.najah.dbsim.model.OpOutcome;
@@ -15,26 +16,33 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Strict 2PL: values change in place, and locks are kept until COMMIT or ABORT. */
+/** Strict 2PL: values change in place, and write locks are kept until COMMIT or ABORT. */
 final class TwoPhaseLocking implements ConcurrencyControl {
 
     private record Undo(String item, String oldValue) {
     }
 
     private final Engine engine;
+    private final IsolationLevel isolation;
     private final LockTable locks;
     private final Map<String, String> values = new TreeMap<>(NaturalOrder.LABELS);
     private final Map<String, Deque<Undo>> undoLogs = new HashMap<>();
 
-    TwoPhaseLocking(Engine engine, SimulationDef def) {
+    TwoPhaseLocking(Engine engine, SimulationDef def, IsolationLevel isolation) {
         this.engine = engine;
+        this.isolation = isolation;
         locks = new LockTable(def.items());
         def.items().forEach(item -> values.put(item.key(), item.value()));
     }
 
     @Override
     public boolean execute(Txn txn, OpDef op) {
-        if (!acquire(txn, op, op.type() == OpType.READ ? LockMode.S : LockMode.X)) {
+        boolean locked = switch (op.type()) {
+            // Read Uncommitted reads without a lock, so it may see a value that is not committed.
+            case READ -> isolation == IsolationLevel.READ_UNCOMMITTED || acquire(txn, op, LockMode.S);
+            default -> acquire(txn, op, LockMode.X);
+        };
+        if (!locked) {
             return false;
         }
         if (op.type() == OpType.READ) {
@@ -48,6 +56,11 @@ final class TwoPhaseLocking implements ConcurrencyControl {
     private void read(Txn txn, OpDef op) {
         String value = values.get(op.item());
         engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op + " = " + value, value, null);
+        // Read Committed keeps a read lock only for the read itself.
+        if (isolation == IsolationLevel.READ_COMMITTED && locks.held(txn.label, op.item()) == LockMode.S) {
+            release(txn, op.item());
+            grantWaiting(op.item());
+        }
     }
 
     private void write(Txn txn, OpDef op) {
