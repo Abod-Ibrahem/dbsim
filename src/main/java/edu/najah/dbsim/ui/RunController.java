@@ -1,5 +1,6 @@
 package edu.najah.dbsim.ui;
 
+import edu.najah.dbsim.engine.Analysis;
 import edu.najah.dbsim.engine.EngineEvent;
 import edu.najah.dbsim.engine.EngineState;
 import edu.najah.dbsim.engine.OpRef;
@@ -147,24 +148,39 @@ public class RunController extends Controller {
         locks.getItems().setAll(state.locks());
         versions.getItems().setAll(state.versions());
         graph.show(state);
-        result.setVisible(state.finished());
-        result.setManaged(state.finished());
-        if (state.finished()) {
-            result.setText(describe(state));
+        Analysis analysis = session.analysis();
+        result.setVisible(analysis != null);
+        result.setManaged(analysis != null);
+        if (analysis != null) {
+            result.setText(describe(analysis));
+            result.getStyleClass().removeAll("good", "bad");
+            result.getStyleClass().add(analysis.serializable() && analysis.anomalies().isEmpty() ? "good" : "bad");
         }
     }
 
-    /** What the run ended with. */
-    private static String describe(EngineState state) {
+    private String describe(Analysis analysis) {
         String values = state.values().entrySet().stream().map(e -> e.getKey() + " = " + e.getValue())
                 .collect(Collectors.joining(", "));
+        String serializable = analysis.serializable()
+                ? "✓ Serializable" + (analysis.serialOrder().size() < 2 ? ""
+                        : ", same as " + String.join(" then ", analysis.serialOrder()))
+                : "✕ Not serializable";
+        String anomalies = analysis.anomalies().isEmpty() ? "No anomalies"
+                : "Anomalies: " + analysis.anomalies().stream().map(a -> a.name().toLowerCase())
+                        .distinct().collect(Collectors.joining(", "));
+        String conflicts = analysis.conflicts().isEmpty() ? "" : "\nConflict graph: " + analysis.conflicts().stream()
+                .map(e -> e.from() + " → " + e.to() + " (" + e.type() + " on " + e.item() + ")")
+                .collect(Collectors.joining(", "));
+        return serializable + "   ·   " + anomalies + "\n" + outcome(state) + "\nFinal values: " + values + conflicts;
+    }
+
+    private static String outcome(EngineState state) {
         String outcome = state.transactions().stream()
                 .map(t -> t.label() + (t.status() == TxnStatus.COMMITTED ? " committed" : " aborted (" + t.abortReason() + ")"))
                 .collect(Collectors.joining(", "));
         int deadlocks = state.deadlocks().size();
         return "Finished after " + state.step() + " steps   ·   " + outcome + "   ·   "
-                + (deadlocks == 0 ? "No deadlocks" : deadlocks == 1 ? "1 deadlock" : deadlocks + " deadlocks")
-                + "\nFinal values: " + values;
+                + (deadlocks == 0 ? "No deadlocks" : deadlocks == 1 ? "1 deadlock" : deadlocks + " deadlocks");
     }
 
     private void enableButtons(boolean enabled) {

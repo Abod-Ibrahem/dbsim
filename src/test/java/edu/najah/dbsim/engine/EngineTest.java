@@ -270,6 +270,19 @@ class EngineTest {
     }
 
     @Test
+    void anomalyIsReportedInTheLastStep() {
+        Engine engine = run("A=100", LOST_UPDATE, ConcurrencyMode.MVCC_SI, IsolationLevel.READ_COMMITTED);
+        assertNull(engine.analysis());
+        StepResult last = null;
+        while (!engine.isFinished()) {
+            last = engine.step();
+        }
+        assertEquals(EventType.ANOMALY_DETECTED, last.events().getLast().type());
+        assertEquals("Lost update on A: T1 -> T2 -> T1", last.events().getLast().message());
+        assertFalse(engine.analysis().serializable());
+    }
+
+    @Test
     void namesAreInNaturalOrder() {
         EngineState state = new Engine(Sim.of(Map.of("A10", "0", "A2", "0"), "R10(A2) R2(A10) C10 C2"), LOCKING)
                 .state();
@@ -488,6 +501,13 @@ class EngineTest {
                 assertTrue(end.waitEdges().stream().allMatch(e -> e.resolvedStep() != null), name);
                 if (settings.deadlockPolicy() != DeadlockPolicy.DETECT_YOUNGEST) {
                     assertTrue(end.deadlocks().isEmpty(), name);
+                }
+                if (settings.isolation() == IsolationLevel.SERIALIZABLE) {
+                    assertTrue(engine.analysis().serializable(), name);
+                    assertTrue(engine.analysis().anomalies().isEmpty(), name);
+                }
+                if (!engine.analysis().serializable()) {
+                    assertFalse(engine.analysis().anomalies().isEmpty(), name);
                 }
             }
         }

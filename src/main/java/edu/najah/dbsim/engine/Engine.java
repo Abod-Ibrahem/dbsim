@@ -4,6 +4,7 @@ import edu.najah.dbsim.model.ConcurrencyMode;
 import edu.najah.dbsim.model.DeadlockPolicy;
 import edu.najah.dbsim.model.EventType;
 import edu.najah.dbsim.model.OpOutcome;
+import edu.najah.dbsim.model.OpType;
 import edu.najah.dbsim.model.TxnStatus;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,10 +25,12 @@ public final class Engine {
 
     private final SimulationDef def;
     private final Map<String, Txn> txns = new LinkedHashMap<>();
+    private final List<Action> history = new ArrayList<>();
     private final RunSettings settings;
     private final ConcurrencyControl control;
     private final List<EngineState.WaitEdge> waitEdges = new ArrayList<>();
     private final List<EngineState.Deadlock> deadlocks = new ArrayList<>();
+    private Analysis analysis;
     private List<EngineEvent> events = new ArrayList<>();
     int step;
 
@@ -78,6 +81,13 @@ public final class Engine {
             }
         }
         handleWaiting();
+        if (isFinished()) {
+            analysis = Analyzer.analyze(history);
+            for (Anomaly anomaly : analysis.anomalies()) {
+                emit(EngineEvent.simple(EventType.ANOMALY_DETECTED, null, anomaly.description(),
+                        "{\"phenomenon\": \"" + anomaly.phenomenon() + "\"}"));
+            }
+        }
         return new StepResult(state(), List.copyOf(events));
     }
 
@@ -97,6 +107,7 @@ public final class Engine {
         txn.status = TxnStatus.COMMITTED;
         txn.commitTs = step;
         emit(EngineEvent.simple(EventType.COMMIT, txn.label, txn.label + " commits", "{}"));
+        remember(new Action(step, txn.label, OpType.COMMIT, null, 0, null));
         control.commit(txn);
     }
 
@@ -104,6 +115,7 @@ public final class Engine {
         txn.status = TxnStatus.ABORTED;
         txn.abortReason = reason;
         emit(EngineEvent.simple(type, txn.label, message, details));
+        remember(new Action(step, txn.label, OpType.ABORT, null, 0, null));
         control.abort(txn);
     }
 
@@ -158,6 +170,15 @@ public final class Engine {
     void operation(Txn txn, OpDef op, OpOutcome outcome, String message, String valueRead, Integer versionRead) {
         emit(new EngineEvent(EventType.OPERATION, txn.label, message, "{}",
                 new EngineEvent.OperationInfo(op.seq(), op.item(), outcome, valueRead, versionRead), null));
+    }
+
+    void remember(Action action) {
+        history.add(action);
+    }
+
+    /** The result of the finished run, or null before that. */
+    public Analysis analysis() {
+        return analysis;
     }
 
     public boolean isFinished() {

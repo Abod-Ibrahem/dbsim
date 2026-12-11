@@ -18,13 +18,16 @@ final class Mvcc implements ConcurrencyControl {
 
     private static final class Version {
         final int number;
+        /** The number of the write among all writes of the run, for the analysis. */
+        final int write;
         final String value;
         final Txn writer;
         final int createdStep;
         Integer commitTs;
 
-        Version(int number, String value, Txn writer, int createdStep, Integer commitTs) {
+        Version(int number, int write, String value, Txn writer, int createdStep, Integer commitTs) {
             this.number = number;
+            this.write = write;
             this.value = value;
             this.writer = writer;
             this.createdStep = createdStep;
@@ -39,6 +42,7 @@ final class Mvcc implements ConcurrencyControl {
     private final Engine engine;
     /** Snapshot takes one snapshot per transaction, and Read Committed one per operation. */
     private final boolean snapshotPerTransaction;
+    private int writes;
     private final Map<String, List<Version>> chains = new TreeMap<>(NaturalOrder.LABELS);
     /** The wait of each waiting transaction, by its label. */
     private final Map<String, Wait> waiting = new TreeMap<>(NaturalOrder.LABELS);
@@ -47,7 +51,7 @@ final class Mvcc implements ConcurrencyControl {
         this.engine = engine;
         snapshotPerTransaction = isolation == IsolationLevel.SNAPSHOT;
         def.items().forEach(item -> chains.put(item.key(),
-                new ArrayList<>(List.of(new Version(0, item.value(), null, 0, 0)))));
+                new ArrayList<>(List.of(new Version(0, 0, item.value(), null, 0, 0)))));
     }
 
     @Override
@@ -75,6 +79,8 @@ final class Mvcc implements ConcurrencyControl {
         engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op + " = " + seen.value
                 + (seen.number == 0 ? " (initial version)" : " (version " + seen.number + ")"),
                 seen.value, seen.number);
+        engine.remember(new Action(engine.step, txn.label, OpType.READ, op.item(), seen.write,
+                seen.writer == null ? null : seen.writer.label));
     }
 
     private boolean write(Txn txn, OpDef op) {
@@ -94,8 +100,9 @@ final class Mvcc implements ConcurrencyControl {
             serializationFailure(txn);
             return false;
         }
-        Version version = new Version(chain.size(), op.value(), txn, engine.step, null);
+        Version version = new Version(chain.size(), ++writes, op.value(), txn, engine.step, null);
         chain.add(version);
+        engine.remember(new Action(engine.step, txn.label, OpType.WRITE, op.item(), version.write, txn.label));
         engine.operation(txn, op, OpOutcome.EXECUTED,
                 txn.label + " " + op + " creates version " + version.number, null, null);
         return true;

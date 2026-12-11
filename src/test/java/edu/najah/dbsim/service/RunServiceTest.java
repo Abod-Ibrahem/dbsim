@@ -53,7 +53,6 @@ class RunServiceTest extends ServiceTest {
     /**
      * The messages may be worded differently, so they are not compared.
      * Sample runs 3, 4 and 11 keep only the results, without their events and waits.
-     * Anomalies are not found yet (#22), so their events are not compared.
      */
     @ParameterizedTest
     @CsvSource({"1, 1, STRICT_2PL, SERIALIZABLE, true", "6, 6, STRICT_2PL, SERIALIZABLE, true",
@@ -73,7 +72,7 @@ class RunServiceTest extends ServiceTest {
                 LEFT JOIN operation_event o USING (execution_id, step_no, seq_in_step)
                 LEFT JOIN lock_event l USING (execution_id, step_no, seq_in_step)
                 LEFT JOIN data_version v ON v.version_id = o.version_id
-                WHERE e.execution_id = ? AND e.event_type <> 'ANOMALY_DETECTED' ORDER BY 1, 2""",
+                WHERE e.execution_id = ? ORDER BY 1, 2""",
                 """
                 SELECT transaction_id, status, start_ts, commit_ts, abort_reason, next_op_seq
                 FROM transaction_run WHERE execution_id = ? ORDER BY 1""",
@@ -82,12 +81,16 @@ class RunServiceTest extends ServiceTest {
                 FROM data_version WHERE execution_id = ? ORDER BY 1, 3""",
                 """
                 SELECT source_txn_id, target_txn_id, item_id, edge_type, detected_step, resolved_step
-                FROM dependency_edge WHERE execution_id = ? AND edge_type = 'WAIT_FOR' ORDER BY 1, 2, 4, 5""",
+                FROM dependency_edge WHERE execution_id = ? ORDER BY 1, 2, 4, 5""",
                 """
                 SELECT d.victim_txn_id, d.detected_step, d.resolved_step, m.transaction_id, m.cycle_position
                 FROM deadlock d JOIN deadlock_member m USING (deadlock_id)
                 WHERE d.execution_id = ? ORDER BY m.cycle_position""",
-                "SELECT status, current_step, deadlock_policy, concurrency_mode, isolation_level FROM execution WHERE execution_id = ?")) {
+                """
+                SELECT a.phenomenon, a.detected_step, m.transaction_id, m.member_role
+                FROM anomaly a JOIN anomaly_member m USING (anomaly_id)
+                WHERE m.execution_id = ? ORDER BY 3""",
+                "SELECT status, current_step, is_serializable, deadlock_policy, concurrency_mode, isolation_level FROM execution WHERE execution_id = ?")) {
             if (withEvents || !(sql.contains("execution_event") || sql.contains("dependency_edge"))) {
                 assertEquals(rows(sql, sampleRun), rows(sql, run), sql);
             }

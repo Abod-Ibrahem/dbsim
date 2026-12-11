@@ -20,22 +20,27 @@ import java.util.TreeMap;
 /** Strict 2PL: values change in place, and write locks are kept until COMMIT or ABORT. */
 final class TwoPhaseLocking implements ConcurrencyControl {
 
-    private record Undo(String item, String oldValue) {
+    /** A value and the write that made it. Write 0 is the starting value. */
+    private record Value(String text, int write, String writer) {
+    }
+
+    private record Undo(String item, Value oldValue) {
     }
 
     private final Engine engine;
     private final IsolationLevel isolation;
     private final DeadlockPolicy policy;
     private final LockTable locks;
-    private final Map<String, String> values = new TreeMap<>(NaturalOrder.LABELS);
+    private final Map<String, Value> values = new TreeMap<>(NaturalOrder.LABELS);
     private final Map<String, Deque<Undo>> undoLogs = new HashMap<>();
+    private int writes;
 
     TwoPhaseLocking(Engine engine, SimulationDef def, RunSettings settings) {
         this.engine = engine;
         isolation = settings.isolation();
         policy = settings.deadlockPolicy();
         locks = new LockTable(def.items());
-        def.items().forEach(item -> values.put(item.key(), item.value()));
+        def.items().forEach(item -> values.put(item.key(), new Value(item.value(), 0, null)));
     }
 
     @Override
@@ -57,8 +62,10 @@ final class TwoPhaseLocking implements ConcurrencyControl {
     }
 
     private void read(Txn txn, OpDef op) {
-        String value = values.get(op.item());
-        engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op + " = " + value, value, null);
+        Value value = values.get(op.item());
+        engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op + " = " + value.text(),
+                value.text(), null);
+        engine.remember(new Action(engine.step, txn.label, OpType.READ, op.item(), value.write(), value.writer()));
         // Read Committed keeps a read lock only for the read itself.
         if (isolation == IsolationLevel.READ_COMMITTED && locks.held(txn.label, op.item()) == LockMode.S) {
             release(txn, op.item());
@@ -68,7 +75,8 @@ final class TwoPhaseLocking implements ConcurrencyControl {
 
     private void write(Txn txn, OpDef op) {
         undoLogs.computeIfAbsent(txn.label, l -> new ArrayDeque<>()).push(new Undo(op.item(), values.get(op.item())));
-        values.put(op.item(), op.value());
+        values.put(op.item(), new Value(op.value(), ++writes, txn.label));
+        engine.remember(new Action(engine.step, txn.label, OpType.WRITE, op.item(), writes, txn.label));
         engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op, null, null);
     }
 
@@ -210,7 +218,9 @@ final class TwoPhaseLocking implements ConcurrencyControl {
 
     @Override
     public Map<String, String> values() {
-        return Collections.unmodifiableMap(values);
+        Map<String, String> result = new TreeMap<>(NaturalOrder.LABELS);
+        values.forEach((item, value) -> result.put(item, value.text()));
+        return Collections.unmodifiableMap(result);
     }
 
     @Override
