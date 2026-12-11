@@ -10,6 +10,7 @@ public class SimulationsController extends Controller {
 
     @FXML private TableView<SimulationRow> table;
     @FXML private Button editButton;
+    @FXML private Button runButton;
     @FXML private Button duplicateButton;
     @FXML private Button deleteButton;
 
@@ -22,7 +23,7 @@ public class SimulationsController extends Controller {
         Tables.column(table, "Runs", 60, SimulationRow::runs);
         Tables.column(table, "Last change", 140, row -> Format.date(row.updatedAt()));
         Tables.empty(table, "You have no simulations yet. Press New, or start from a template.");
-        Tables.enableForSelection(table, editButton, duplicateButton, deleteButton);
+        Tables.enableForSelection(table, editButton, runButton, duplicateButton, deleteButton);
         Tables.onDoubleClick(table, row -> editSimulation(row.id()));
         refresh();
     }
@@ -43,6 +44,11 @@ public class SimulationsController extends Controller {
     @FXML
     private void edit() {
         editSimulation(selected().id());
+    }
+
+    @FXML
+    private void run() {
+        startRun(selected().id());
     }
 
     @FXML

@@ -6,6 +6,7 @@
     <HBox fx:id="banner" spacing="10" alignment="CENTER_LEFT" styleClass="banner" visible="false" managed="false">
         <Label text="You cannot change this simulation, because it is not yours or it already has runs." wrapText="true"/>
         <Button text="Duplicate" onAction="#duplicate"/>
+        <Button text="Run" onAction="#run"/>
     </HBox>
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label text="Name"/>

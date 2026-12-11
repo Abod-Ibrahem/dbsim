@@ -3,9 +3,10 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.TemplatesController" spacing="10">
     <Label text="Templates" styleClass="title"/>
-    <Label text="Ready-made simulations. Use one to get your own private copy." styleClass="hint"/>
+    <Label text="Ready-made simulations. Run one as it is, or make your own copy and change it." styleClass="hint"/>
     <HBox spacing="8">
-        <Button fx:id="useButton" text="Use template" onAction="#use" styleClass="primary"/>
+        <Button fx:id="runButton" text="Run" onAction="#run" styleClass="primary"/>
+        <Button fx:id="useButton" text="Use template" onAction="#use"/>
         <Button fx:id="viewButton" text="View" onAction="#view"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS"/>

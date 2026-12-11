@@ -16,6 +16,16 @@
 .title { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #1f2a3a; }
 .hint { -fx-text-fill: #5b6472; }
 .bad { -fx-text-fill: #b71c1c; }
+.result {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #d9dfe8;
+    -fx-border-radius: 6;
+    -fx-padding: 8 12;
+    -fx-font-weight: bold;
+}
+.table-row-cell.new-event { -fx-background-color: #e3ecfa; }
+.table-row-cell.new-event:selected { -fx-background-color: -fx-accent; }
 .button.primary { -fx-base: #2f5597; -fx-text-fill: white; -fx-font-weight: bold; }
 
 .content { -fx-padding: 18 22; }

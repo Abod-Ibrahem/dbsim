@@ -22,6 +22,19 @@ public abstract class Controller {
         app.background(work, done, () -> { });
     }
 
+    /** Asks for the settings, starts a run and opens it. */
+    protected void startRun(int simulationId) {
+        RunDialog.ask(app.stage()).ifPresent(settings -> background(
+                () -> app.runs.start(app.user(), simulationId, settings),
+                session -> app.<RunController>show("run", c -> c.setSession(session))));
+    }
+
+    /** Opens an unfinished run again. */
+    protected void continueRun(int runId) {
+        background(() -> app.runs.resume(app.user(), runId),
+                session -> app.<RunController>show("run", c -> c.setSession(session)));
+    }
+
     /** Opens the editor. The id is null for a new simulation. */
     protected void editSimulation(Integer simulationId) {
         app.<EditorController>show("editor", editor -> editor.setSimulation(simulationId));

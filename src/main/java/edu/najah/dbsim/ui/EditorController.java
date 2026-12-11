@@ -318,6 +318,11 @@ public class EditorController extends Controller {
     }
 
     @FXML
+    private void run() {
+        startRun(simulationId);
+    }
+
+    @FXML
     private void cancel() {
         app.show("simulations");
     }
