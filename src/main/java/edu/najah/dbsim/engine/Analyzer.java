@@ -13,11 +13,12 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** Checks the history of a finished run: is it serializable, and which anomalies does it have. */
+/** Checks the history of a finished run: is it serializable, which anomalies, how recoverable. */
 final class Analyzer {
 
     private final List<Action> history;
     private final Map<String, Integer> commitSteps = new TreeMap<>(NaturalOrder.LABELS);
+    private final Map<String, Integer> endSteps = new TreeMap<>(NaturalOrder.LABELS);
     private final Set<Analysis.Edge> edges = new LinkedHashSet<>();
     private final List<Anomaly> anomalies = new ArrayList<>();
 
@@ -26,6 +27,9 @@ final class Analyzer {
         for (Action action : history) {
             if (action.type() == OpType.COMMIT) {
                 commitSteps.put(action.txn(), action.step());
+            }
+            if (action.type() == OpType.COMMIT || action.type() == OpType.ABORT) {
+                endSteps.put(action.txn(), action.step());
             }
         }
     }
@@ -38,7 +42,7 @@ final class Analyzer {
         List<String> order = analyzer.serialOrder();
         boolean serializable = order.size() == analyzer.commitSteps.size();
         return new Analysis(serializable, serializable ? order : List.of(), List.copyOf(analyzer.edges),
-                List.copyOf(analyzer.anomalies));
+                List.copyOf(analyzer.anomalies), analyzer.recoverability());
     }
 
     private boolean committed(String txn) {
@@ -235,4 +239,44 @@ final class Analyzer {
         anomalies.add(new Anomaly(phenomenon, name, description, sorted));
     }
 
+    // ---- Recoverability: all transactions ----
+
+    private Recoverability recoverability() {
+        boolean strict = true;
+        boolean cascadeless = true;
+        boolean recoverable = true;
+        for (int i = 0; i < history.size(); i++) {
+            Action action = history.get(i);
+            if (action.type() == OpType.WRITE && overwritesUncommitted(action, i)) {
+                strict = false;
+            }
+            boolean readsFromOther = action.type() == OpType.READ && action.writer() != null
+                    && !action.writer().equals(action.txn());
+            if (!readsFromOther) {
+                continue;
+            }
+            Integer writerCommit = commitSteps.get(action.writer());
+            if (writerCommit == null || writerCommit > action.step()) {
+                strict = false;
+                cascadeless = false;
+            }
+            Integer readerCommit = commitSteps.get(action.txn());
+            if (readerCommit != null && (writerCommit == null || writerCommit > readerCommit)) {
+                recoverable = false;
+            }
+        }
+        if (!recoverable) {
+            return Recoverability.NON_RECOVERABLE;
+        }
+        if (!cascadeless) {
+            return Recoverability.RECOVERABLE;
+        }
+        return strict ? Recoverability.STRICT : Recoverability.CASCADELESS;
+    }
+
+    private boolean overwritesUncommitted(Action write, int index) {
+        return history.subList(0, index).stream().anyMatch(a -> a.type() == OpType.WRITE
+                && a.item().equals(write.item()) && !a.txn().equals(write.txn())
+                && endSteps.getOrDefault(a.txn(), Integer.MAX_VALUE) > write.step());
+    }
 }

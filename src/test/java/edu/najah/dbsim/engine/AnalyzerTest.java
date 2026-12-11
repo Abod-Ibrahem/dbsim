@@ -22,6 +22,40 @@ class AnalyzerTest {
         return new Action(step, txn, type, null, 0, null);
     }
 
+    private static Recoverability recoverability(Action... actions) {
+        return Analyzer.analyze(List.of(actions)).recoverability();
+    }
+
+    @Test
+    void readingUncommittedDataAndCommittingFirstIsNonRecoverable() {
+        assertEquals(Recoverability.NON_RECOVERABLE, recoverability(write(1, "T1", "A", 1),
+                read(2, "T2", "A", 1, "T1"), end(3, "T2", OpType.COMMIT), end(4, "T1", OpType.COMMIT)));
+    }
+
+    @Test
+    void readingUncommittedDataAndCommittingLaterIsRecoverable() {
+        assertEquals(Recoverability.RECOVERABLE, recoverability(write(1, "T1", "A", 1),
+                read(2, "T2", "A", 1, "T1"), end(3, "T1", OpType.COMMIT), end(4, "T2", OpType.COMMIT)));
+    }
+
+    @Test
+    void overwritingUncommittedDataIsCascadelessButNotStrict() {
+        assertEquals(Recoverability.CASCADELESS, recoverability(write(1, "T1", "A", 1),
+                write(2, "T2", "A", 2), end(3, "T1", OpType.COMMIT), end(4, "T2", OpType.COMMIT)));
+    }
+
+    @Test
+    void readingCommittedDataIsStrict() {
+        assertEquals(Recoverability.STRICT, recoverability(write(1, "T1", "A", 1),
+                end(2, "T1", OpType.COMMIT), read(3, "T2", "A", 1, "T1"), end(4, "T2", OpType.COMMIT)));
+    }
+
+    @Test
+    void readingDataOfATransactionThatAbortedAndCommittingFirstIsNonRecoverable() {
+        assertEquals(Recoverability.NON_RECOVERABLE, recoverability(write(1, "T1", "A", 1),
+                read(2, "T2", "A", 1, "T1"), end(3, "T2", OpType.COMMIT), end(4, "T1", OpType.ABORT)));
+    }
+
     @Test
     void readingDataOfATransactionThatAbortedIsADirtyRead() {
         Analysis analysis = Analyzer.analyze(List.of(write(1, "T1", "A", 1), read(2, "T2", "A", 1, "T1"),

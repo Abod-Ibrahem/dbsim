@@ -506,6 +506,9 @@ class EngineTest {
                     assertTrue(engine.analysis().serializable(), name);
                     assertTrue(engine.analysis().anomalies().isEmpty(), name);
                 }
+                if (settings.isolation() != IsolationLevel.READ_UNCOMMITTED) {
+                    assertEquals(Recoverability.STRICT, engine.analysis().recoverability(), name);
+                }
                 if (!engine.analysis().serializable()) {
                     assertFalse(engine.analysis().anomalies().isEmpty(), name);
                 }
