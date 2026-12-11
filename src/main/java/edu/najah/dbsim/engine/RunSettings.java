@@ -22,8 +22,9 @@ public record RunSettings(ConcurrencyMode mode, IsolationLevel isolation, Deadlo
 
     public static List<IsolationLevel> isolationLevels(ConcurrencyMode mode) {
         return switch (mode) {
-            case STRICT_2PL -> List.of(IsolationLevel.SERIALIZABLE);
-            case MVCC_SI -> List.of(IsolationLevel.SNAPSHOT);
+            case STRICT_2PL -> List.of(IsolationLevel.SERIALIZABLE, IsolationLevel.READ_COMMITTED,
+                    IsolationLevel.READ_UNCOMMITTED);
+            case MVCC_SI -> List.of(IsolationLevel.SNAPSHOT, IsolationLevel.READ_COMMITTED);
             default -> List.of();
         };
     }

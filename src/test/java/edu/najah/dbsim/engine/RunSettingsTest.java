@@ -16,15 +16,21 @@ class RunSettingsTest {
     @Test
     void lockingAndMvccAreOffered() {
         assertEquals(List.of(ConcurrencyMode.STRICT_2PL, ConcurrencyMode.MVCC_SI), RunSettings.modes());
-        assertEquals(List.of(IsolationLevel.SERIALIZABLE), RunSettings.isolationLevels(ConcurrencyMode.STRICT_2PL));
         assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST), RunSettings.policies(ConcurrencyMode.STRICT_2PL));
-        assertEquals(List.of(IsolationLevel.SNAPSHOT), RunSettings.isolationLevels(ConcurrencyMode.MVCC_SI));
         assertEquals(List.of(DeadlockPolicy.DETECT_YOUNGEST), RunSettings.policies(ConcurrencyMode.MVCC_SI));
     }
 
     @Test
+    void lockingOffersThreeLevelsAndMvccTwo() {
+        assertEquals(List.of(IsolationLevel.SERIALIZABLE, IsolationLevel.READ_COMMITTED,
+                IsolationLevel.READ_UNCOMMITTED), RunSettings.isolationLevels(ConcurrencyMode.STRICT_2PL));
+        assertEquals(List.of(IsolationLevel.SNAPSHOT, IsolationLevel.READ_COMMITTED),
+                RunSettings.isolationLevels(ConcurrencyMode.MVCC_SI));
+    }
+
+    @Test
     void everyOfferedCombinationIsAccepted() {
-        assertEquals(2, RunSettings.all().size());
+        assertEquals(5, RunSettings.all().size());
     }
 
     @ParameterizedTest

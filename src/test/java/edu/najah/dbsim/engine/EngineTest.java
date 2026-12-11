@@ -138,6 +138,79 @@ class EngineTest {
         assertEquals(Map.of("A", "1", "B", "1"), engine.state().values());
     }
 
+    private static Engine run(String items, String schedule, ConcurrencyMode mode, IsolationLevel level) {
+        Map<String, String> values = new java.util.TreeMap<>();
+        for (String pair : items.split(",")) {
+            values.put(pair.split("=")[0], pair.split("=")[1]);
+        }
+        return new Engine(Sim.of(values, schedule), new RunSettings(mode, level, DeadlockPolicy.DETECT_YOUNGEST));
+    }
+
+    private static final String LOST_UPDATE = "R1(A) R2(A) W1(A,70) W2(A,50) C1 C2";
+    private static final String DIRTY_READ = "W1(A,200) R2(A) A1 C2";
+    private static final String NON_REPEATABLE = "R1(A) W2(A,50) C2 R1(A) C1";
+
+    @Test
+    void readCommittedReleasesTheReadLockAfterTheRead() {
+        Engine engine = run("A=0", "R1(A) W2(A,1) C2 C1", ConcurrencyMode.STRICT_2PL, IsolationLevel.READ_COMMITTED);
+        engine.step();
+        assertTrue(engine.state().lock("A").holders().isEmpty());
+        assertEquals(TxnStatus.ACTIVE, engine.step().state().transaction("T2").status());
+    }
+
+    @Test
+    void readCommittedKeepsAnExclusiveLockAfterAReadOfItsOwnWrite() {
+        Engine engine = run("A=0", "W1(A,1) R1(A) C1", ConcurrencyMode.STRICT_2PL, IsolationLevel.READ_COMMITTED);
+        steps(engine, 2);
+        assertEquals(Map.of("T1", LockMode.X), engine.state().lock("A").holders());
+    }
+
+    @Test
+    void lostUpdateHappensAtReadCommitted() {
+        for (ConcurrencyMode mode : List.of(ConcurrencyMode.STRICT_2PL, ConcurrencyMode.MVCC_SI)) {
+            Engine engine = finish(run("A=100", LOST_UPDATE, mode, IsolationLevel.READ_COMMITTED));
+            assertEquals(Map.of("A", "50"), engine.state().values(), mode.toString());
+            assertTrue(engine.state().transactions().stream().allMatch(t -> t.status() == TxnStatus.COMMITTED));
+        }
+    }
+
+    @Test
+    void readUncommittedReadsDirtyData() {
+        Engine engine = run("A=100", DIRTY_READ, ConcurrencyMode.STRICT_2PL, IsolationLevel.READ_UNCOMMITTED);
+        assertEquals(List.of("T2 200"), reads(engine));
+        assertEquals(Map.of("A", "100"), engine.state().values());
+        assertEquals(TxnStatus.COMMITTED, status(engine, "T2"));
+    }
+
+    @Test
+    void readUncommittedTakesNoReadLock() {
+        Engine engine = run("A=0", "R1(A) C1", ConcurrencyMode.STRICT_2PL, IsolationLevel.READ_UNCOMMITTED);
+        engine.step();
+        assertTrue(engine.state().lock("A").holders().isEmpty());
+    }
+
+    @Test
+    void readCommittedNeverReadsDirtyData() {
+        assertEquals(List.of("T2 100"), reads(run("A=100", DIRTY_READ, ConcurrencyMode.STRICT_2PL,
+                IsolationLevel.READ_COMMITTED)));
+        assertEquals(List.of("T2 100"), reads(run("A=100", DIRTY_READ, ConcurrencyMode.MVCC_SI,
+                IsolationLevel.READ_COMMITTED)));
+    }
+
+    @Test
+    void readCommittedSeesANewValueInTheSameTransaction() {
+        for (ConcurrencyMode mode : List.of(ConcurrencyMode.STRICT_2PL, ConcurrencyMode.MVCC_SI)) {
+            assertEquals(List.of("T1 100", "T1 50"),
+                    reads(run("A=100", NON_REPEATABLE, mode, IsolationLevel.READ_COMMITTED)), mode.toString());
+        }
+    }
+
+    @Test
+    void snapshotReadsTheSameValueTwice() {
+        assertEquals(List.of("T1 100", "T1 100"),
+                reads(run("A=100", NON_REPEATABLE, ConcurrencyMode.MVCC_SI, IsolationLevel.SNAPSHOT)));
+    }
+
     @Test
     void namesAreInNaturalOrder() {
         EngineState state = new Engine(Sim.of(Map.of("A10", "0", "A2", "0"), "R10(A2) R2(A10) C10 C2"), LOCKING)

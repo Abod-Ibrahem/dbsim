@@ -1,6 +1,7 @@
 package edu.najah.dbsim.engine;
 
 import edu.najah.dbsim.model.EventType;
+import edu.najah.dbsim.model.IsolationLevel;
 import edu.najah.dbsim.model.OpOutcome;
 import edu.najah.dbsim.model.OpType;
 import edu.najah.dbsim.model.TxnStatus;
@@ -36,12 +37,15 @@ final class Mvcc implements ConcurrencyControl {
     }
 
     private final Engine engine;
+    /** Snapshot takes one snapshot per transaction, and Read Committed one per operation. */
+    private final boolean snapshotPerTransaction;
     private final Map<String, List<Version>> chains = new TreeMap<>(NaturalOrder.LABELS);
     /** The wait of each waiting transaction, by its label. */
     private final Map<String, Wait> waiting = new TreeMap<>(NaturalOrder.LABELS);
 
-    Mvcc(Engine engine, SimulationDef def) {
+    Mvcc(Engine engine, SimulationDef def, IsolationLevel isolation) {
         this.engine = engine;
+        snapshotPerTransaction = isolation == IsolationLevel.SNAPSHOT;
         def.items().forEach(item -> chains.put(item.key(),
                 new ArrayList<>(List.of(new Version(0, item.value(), null, 0, 0)))));
     }
@@ -55,9 +59,9 @@ final class Mvcc implements ConcurrencyControl {
         return write(txn, op);
     }
 
-    /** The snapshot is taken when the transaction starts: it contains every commit of the earlier steps. */
-    private static int snapshot(Txn txn) {
-        return txn.startTs - 1;
+    /** The snapshot contains every commit of the earlier steps. */
+    private int snapshot(Txn txn) {
+        return (snapshotPerTransaction ? txn.startTs : engine.step) - 1;
     }
 
     private void read(Txn txn, OpDef op) {
@@ -84,7 +88,7 @@ final class Mvcc implements ConcurrencyControl {
                 return false;
             }
         }
-        if (chain.stream().anyMatch(v -> v.commitTs != null && v.commitTs > snapshot(txn))) {
+        if (snapshotPerTransaction && chain.stream().anyMatch(v -> v.commitTs != null && v.commitTs > snapshot(txn))) {
             engine.operation(txn, op, OpOutcome.REJECTED, txn.label + " " + op + " is rejected: "
                     + op.item() + " was changed after the snapshot of " + txn.label, null, null);
             serializationFailure(txn);
@@ -106,8 +110,14 @@ final class Mvcc implements ConcurrencyControl {
     public void commit(Txn txn) {
         chains.values().forEach(chain -> chain.stream().filter(v -> v.writer == txn)
                 .forEach(v -> v.commitTs = engine.step));
-        // The item was changed after their snapshot, so the waiting writers cannot go on.
-        waitersFor(txn).forEach(label -> serializationFailure(engine.txn(label)));
+        for (String label : waitersFor(txn)) {
+            if (snapshotPerTransaction) {
+                // The item was changed after the snapshot of the waiting writer, so it cannot go on.
+                serializationFailure(engine.txn(label));
+            } else {
+                wake(label, txn.label + " committed, and Read Committed lets it write on top");
+            }
+        }
     }
 
     @Override
