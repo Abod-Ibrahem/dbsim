@@ -56,6 +56,9 @@ public class RunDetailsController extends Controller {
                 + Format.name(run.policy()) + "\n" + progress + "\nSerializable: " + run.serializableText()
                 + "   ·   Commits: " + run.commits() + "   ·   Aborts: " + run.aborts() + "   ·   Lock waits: "
                 + run.waits());
+        // Not in the database: the run is repeated to find it.
+        background(() -> app.runs.recoverability(app.user(), runId),
+                text -> summary.setText(summary.getText() + "   ·   Recoverability: " + text));
         transactions.getItems().setAll(details.transactions());
         events.getItems().setAll(details.events());
         deadlocks.getItems().setAll(details.deadlocks());

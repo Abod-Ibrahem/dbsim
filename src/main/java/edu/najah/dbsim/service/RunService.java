@@ -2,6 +2,7 @@ package edu.najah.dbsim.service;
 
 import edu.najah.dbsim.db.Database;
 import edu.najah.dbsim.db.Jpa;
+import edu.najah.dbsim.engine.Engine;
 import edu.najah.dbsim.engine.RunSettings;
 import edu.najah.dbsim.engine.SimulationDef;
 import edu.najah.dbsim.engine.SimulationValidator;
@@ -16,6 +17,8 @@ import java.util.List;
 
 /** Starts and continues runs. */
 public class RunService {
+
+    private static final String NOT_AVAILABLE = "not available";
 
     /** Work in one JDBC transaction. */
     private interface Work<T> {
@@ -63,6 +66,22 @@ public class RunService {
                 });
             }
             return session;
+        }
+    }
+
+    /** The recoverability of a finished run. It is not in the database, so the run is repeated to find it. */
+    public String recoverability(AppUser user, int runId) {
+        new RunQueries(database).details(user, runId);
+        try (EntityManager em = jpa.createEntityManager()) {
+            Execution run = em.find(Execution.class, runId);
+            if (run.getStatus() != ExecutionStatus.COMPLETED) {
+                return NOT_AVAILABLE;
+            }
+            Engine engine = Engine.replay(definition(run.getSimulation()), settings(run), run.getCurrentStep());
+            return engine.isFinished() ? engine.analysis().recoverability().toString() : NOT_AVAILABLE;
+        } catch (UserException | IllegalStateException e) {
+            // The run uses features that this app does not support, such as SCAN.
+            return NOT_AVAILABLE;
         }
     }
 

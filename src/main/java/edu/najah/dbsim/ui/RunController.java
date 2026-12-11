@@ -171,7 +171,7 @@ public class RunController extends Controller {
         String conflicts = analysis.conflicts().isEmpty() ? "" : "\nConflict graph: " + analysis.conflicts().stream()
                 .map(e -> e.from() + " → " + e.to() + " (" + e.type() + " on " + e.item() + ")")
                 .collect(Collectors.joining(", "));
-        return serializable + "   ·   " + anomalies + "\n" + outcome(state) + "\nFinal values: " + values + conflicts;
+        return serializable + "   ·   " + anomalies + "   ·   Recoverability: " + analysis.recoverability() + "\n" + outcome(state) + "\nFinal values: " + values + conflicts;
     }
 
     private static String outcome(EngineState state) {

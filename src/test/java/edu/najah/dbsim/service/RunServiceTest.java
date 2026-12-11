@@ -203,4 +203,32 @@ class RunServiceTest extends ServiceTest {
         assertEquals(4 * RunSettings.all().size(), saved.size());
         assertTrue(saved.stream().allMatch(r -> r.status() == ExecutionStatus.COMPLETED));
     }
+
+    @Test
+    void recoverabilityOfASavedRunIsCalculated() {
+        AppUser admin = sampleUser("admin@dbsim.ps");
+        assertEquals("strict", runs.recoverability(admin, 6));
+        assertEquals("non-recoverable", runs.recoverability(admin, 4));
+        // Run 7 uses SCAN, and run 9 restarts aborted transactions and is not finished.
+        assertEquals("not available", runs.recoverability(admin, 7));
+        assertEquals("not available", runs.recoverability(admin, 9));
+    }
+
+    @Test
+    void everyStrictSerializableRunIsStrict() {
+        AppUser user = newStudent();
+        for (RunSettings settings : RunSettings.all()) {
+            if (settings.mode() == ConcurrencyMode.STRICT_2PL && settings.isolation() == IsolationLevel.SERIALIZABLE) {
+                for (int simulation : new int[] {1, 2, 3, 6}) {
+                    int run = finish(runs.start(user, simulation, settings)).runId();
+                    assertEquals("strict", runs.recoverability(user, run), settings + " " + simulation);
+                }
+            }
+        }
+    }
+
+    @Test
+    void recoverabilityOfARunOfSomeoneElseCannotBeRead() {
+        assertThrows(UserException.class, () -> runs.recoverability(newStudent(), 6));
+    }
 }

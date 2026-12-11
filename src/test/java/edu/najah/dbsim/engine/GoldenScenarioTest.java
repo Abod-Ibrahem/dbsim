@@ -27,43 +27,43 @@ class GoldenScenarioTest {
 
     static Arguments row(String schedule, String items, ConcurrencyMode mode, IsolationLevel level,
             DeadlockPolicy policy, String finalValues, String outcome, boolean serializable, String anomalies,
-            int deadlocks) {
+            int deadlocks, String recoverability) {
         return Arguments.of(schedule, items, mode, level, policy, finalValues, outcome, serializable, anomalies,
-                deadlocks);
+                deadlocks, recoverability);
     }
 
     static List<Arguments> scenarios() {
         return List.of(
-                row(LOST_UPDATE, "A=100", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=70", "T1 ok, T2 deadlock victim", true, "", 1),
-                row(LOST_UPDATE, "A=100", STRICT_2PL, READ_COMMITTED, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", false, "Lost update", 0),
-                row(LOST_UPDATE, "A=100", MVCC_SI, READ_COMMITTED, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", false, "Lost update", 0),
-                row(LOST_UPDATE, "A=100", MVCC_SI, SNAPSHOT, DETECT_YOUNGEST, "A=70", "T1 ok, T2 serialization failure", true, "", 0),
+                row(LOST_UPDATE, "A=100", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=70", "T1 ok, T2 deadlock victim", true, "", 1, "STRICT"),
+                row(LOST_UPDATE, "A=100", STRICT_2PL, READ_COMMITTED, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", false, "Lost update", 0, "STRICT"),
+                row(LOST_UPDATE, "A=100", MVCC_SI, READ_COMMITTED, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", false, "Lost update", 0, "STRICT"),
+                row(LOST_UPDATE, "A=100", MVCC_SI, SNAPSHOT, DETECT_YOUNGEST, "A=70", "T1 ok, T2 serialization failure", true, "", 0, "STRICT"),
 
-                row(DIRTY_READ, "A=100", STRICT_2PL, READ_UNCOMMITTED, DETECT_YOUNGEST, "A=100", "T1 user abort, T2 ok", true, "Dirty read", 0),
-                row(DIRTY_READ, "A=100", STRICT_2PL, READ_COMMITTED, DETECT_YOUNGEST, "A=100", "T1 user abort, T2 ok", true, "", 0),
-                row(DIRTY_READ, "A=100", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=100", "T1 user abort, T2 ok", true, "", 0),
-                row(DIRTY_READ, "A=100", MVCC_SI, READ_COMMITTED, DETECT_YOUNGEST, "A=100", "T1 user abort, T2 ok", true, "", 0),
+                row(DIRTY_READ, "A=100", STRICT_2PL, READ_UNCOMMITTED, DETECT_YOUNGEST, "A=100", "T1 user abort, T2 ok", true, "Dirty read", 0, "NON_RECOVERABLE"),
+                row(DIRTY_READ, "A=100", STRICT_2PL, READ_COMMITTED, DETECT_YOUNGEST, "A=100", "T1 user abort, T2 ok", true, "", 0, "STRICT"),
+                row(DIRTY_READ, "A=100", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=100", "T1 user abort, T2 ok", true, "", 0, "STRICT"),
+                row(DIRTY_READ, "A=100", MVCC_SI, READ_COMMITTED, DETECT_YOUNGEST, "A=100", "T1 user abort, T2 ok", true, "", 0, "STRICT"),
 
-                row(NON_REPEATABLE, "A=100", STRICT_2PL, READ_COMMITTED, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", false, "Non-repeatable read", 0),
-                row(NON_REPEATABLE, "A=100", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", true, "", 0),
-                row(NON_REPEATABLE, "A=100", MVCC_SI, READ_COMMITTED, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", false, "Non-repeatable read", 0),
-                row(NON_REPEATABLE, "A=100", MVCC_SI, SNAPSHOT, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", true, "", 0),
+                row(NON_REPEATABLE, "A=100", STRICT_2PL, READ_COMMITTED, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", false, "Non-repeatable read", 0, "STRICT"),
+                row(NON_REPEATABLE, "A=100", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", true, "", 0, "STRICT"),
+                row(NON_REPEATABLE, "A=100", MVCC_SI, READ_COMMITTED, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", false, "Non-repeatable read", 0, "STRICT"),
+                row(NON_REPEATABLE, "A=100", MVCC_SI, SNAPSHOT, DETECT_YOUNGEST, "A=50", "T1 ok, T2 ok", true, "", 0, "STRICT"),
 
-                row(WRITE_SKEW, "A=1,B=1", MVCC_SI, SNAPSHOT, DETECT_YOUNGEST, "A=0,B=0", "T1 ok, T2 ok", false, "Write skew", 0),
-                row(WRITE_SKEW, "A=1,B=1", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=0,B=1", "T1 ok, T2 deadlock victim", true, "", 1),
+                row(WRITE_SKEW, "A=1,B=1", MVCC_SI, SNAPSHOT, DETECT_YOUNGEST, "A=0,B=0", "T1 ok, T2 ok", false, "Write skew", 0, "STRICT"),
+                row(WRITE_SKEW, "A=1,B=1", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=0,B=1", "T1 ok, T2 deadlock victim", true, "", 1, "STRICT"),
 
-                row(DEADLOCK, "A=0,B=0", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=1,B=1", "T1 ok, T2 deadlock victim", true, "", 1),
-                row(DEADLOCK, "A=0,B=0", STRICT_2PL, SERIALIZABLE, WAIT_DIE, "A=1,B=1", "T1 ok, T2 wait-die", true, "", 0),
-                row(DEADLOCK, "A=0,B=0", STRICT_2PL, SERIALIZABLE, WOUND_WAIT, "A=1,B=1", "T1 ok, T2 wounded", true, "", 0),
-                row(DEADLOCK, "A=0,B=0", MVCC_SI, SNAPSHOT, DETECT_YOUNGEST, "A=1,B=1", "T1 ok, T2 deadlock victim", true, "", 1),
-                row(DEADLOCK, "A=0,B=0", MVCC_SI, READ_COMMITTED, DETECT_YOUNGEST, "A=1,B=1", "T1 ok, T2 deadlock victim", true, "", 1));
+                row(DEADLOCK, "A=0,B=0", STRICT_2PL, SERIALIZABLE, DETECT_YOUNGEST, "A=1,B=1", "T1 ok, T2 deadlock victim", true, "", 1, "STRICT"),
+                row(DEADLOCK, "A=0,B=0", STRICT_2PL, SERIALIZABLE, WAIT_DIE, "A=1,B=1", "T1 ok, T2 wait-die", true, "", 0, "STRICT"),
+                row(DEADLOCK, "A=0,B=0", STRICT_2PL, SERIALIZABLE, WOUND_WAIT, "A=1,B=1", "T1 ok, T2 wounded", true, "", 0, "STRICT"),
+                row(DEADLOCK, "A=0,B=0", MVCC_SI, SNAPSHOT, DETECT_YOUNGEST, "A=1,B=1", "T1 ok, T2 deadlock victim", true, "", 1, "STRICT"),
+                row(DEADLOCK, "A=0,B=0", MVCC_SI, READ_COMMITTED, DETECT_YOUNGEST, "A=1,B=1", "T1 ok, T2 deadlock victim", true, "", 1, "STRICT"));
     }
 
     @ParameterizedTest(name = "{0} {2} {3} {4}")
     @MethodSource("scenarios")
     void givesTheExpectedResult(String schedule, String items, ConcurrencyMode mode, IsolationLevel level,
             DeadlockPolicy policy, String finalValues, String outcome, boolean serializable, String anomalies,
-            int deadlocks) {
+            int deadlocks, String recoverability) {
         Engine engine = Sim.finish(Sim.of(parse(items), schedule), new RunSettings(mode, level, policy));
         EngineState state = engine.state();
 
@@ -75,6 +75,7 @@ class GoldenScenarioTest {
         assertEquals(anomalies, engine.analysis().anomalies().stream()
                 .map(Anomaly::name).collect(Collectors.joining(", ")));
         assertEquals(deadlocks, state.deadlocks().size());
+        assertEquals(recoverability, engine.analysis().recoverability().name());
     }
 
     private static Map<String, String> parse(String text) {
