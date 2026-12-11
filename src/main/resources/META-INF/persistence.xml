@@ -8,6 +8,12 @@
         <class>edu.najah.dbsim.model.DataItem</class>
         <class>edu.najah.dbsim.model.SimTransaction</class>
         <class>edu.najah.dbsim.model.Operation</class>
+        <class>edu.najah.dbsim.model.Execution</class>
+        <class>edu.najah.dbsim.model.TransactionRunId</class>
+        <class>edu.najah.dbsim.model.TransactionRun</class>
+        <class>edu.najah.dbsim.model.Audit</class>
+        <class>edu.najah.dbsim.model.AuditRule</class>
+        <class>edu.najah.dbsim.model.Finding</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
     </persistence-unit>
 </persistence>
