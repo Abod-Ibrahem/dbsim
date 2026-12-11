@@ -1,6 +1,7 @@
 package edu.najah.dbsim.engine;
 
 import edu.najah.dbsim.model.ConcurrencyMode;
+import edu.najah.dbsim.model.DeadlockPolicy;
 import edu.najah.dbsim.model.EventType;
 import edu.najah.dbsim.model.OpOutcome;
 import edu.najah.dbsim.model.TxnStatus;
@@ -40,7 +41,7 @@ public final class Engine {
         def.transactions().stream().sorted(Comparator.comparing(TxnDef::label, NaturalOrder.LABELS))
                 .forEach(t -> txns.put(t.label(), new Txn(t)));
         control = settings.mode() == ConcurrencyMode.STRICT_2PL
-                ? new TwoPhaseLocking(this, def, settings.isolation()) : new Mvcc(this, def, settings.isolation());
+                ? new TwoPhaseLocking(this, def, settings) : new Mvcc(this, def, settings.isolation());
     }
 
     /** A new engine that has already run this many steps. */
@@ -106,9 +107,14 @@ public final class Engine {
         control.abort(txn);
     }
 
-    /** Finds deadlocks and breaks them. */
+    /** Prevents deadlocks, or finds and breaks them, depending on the settings. */
     private void handleWaiting() {
         updateWaitEdges();
+        if (settings.deadlockPolicy() != DeadlockPolicy.DETECT_YOUNGEST) {
+            ((TwoPhaseLocking) control).enforcePrevention();
+            updateWaitEdges();
+            return;
+        }
         for (List<String> cycle = findDeadlock(); !cycle.isEmpty(); cycle = findDeadlock()) {
             Txn victim = cycle.stream().map(txns::get).max(Comparator.comparing(t -> t.startTs)).orElseThrow();
             String path = String.join(" -> ", cycle) + " -> " + cycle.getFirst();

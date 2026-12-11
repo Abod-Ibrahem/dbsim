@@ -211,6 +211,64 @@ class EngineTest {
                 reads(run("A=100", NON_REPEATABLE, ConcurrencyMode.MVCC_SI, IsolationLevel.SNAPSHOT)));
     }
 
+    private static Engine prevent(DeadlockPolicy policy, String schedule) {
+        return new Engine(Sim.of(Map.of("A", "0", "B", "0"), schedule),
+                new RunSettings(ConcurrencyMode.STRICT_2PL, IsolationLevel.SERIALIZABLE, policy));
+    }
+
+    private static final String CLASSIC = "W1(A,1) W2(B,2) W1(B,1) W2(A,2) C1 C2";
+
+    @Test
+    void waitDieLetsTheOlderWaitAndTheYoungerDie() {
+        Engine engine = prevent(DeadlockPolicy.WAIT_DIE, CLASSIC);
+        steps(engine, 3);
+        assertEquals(TxnStatus.BLOCKED, status(engine, "T1"));
+        StepResult younger = engine.step();
+        assertEquals(TxnStatus.ABORTED, status(engine, "T2"));
+        assertEquals(List.of(EventType.LOCK, EventType.OPERATION, EventType.ABORT, EventType.LOCK, EventType.LOCK),
+                younger.events().stream().map(EngineEvent::type).toList());
+        finish(engine);
+        assertEquals("wait-die", engine.state().transaction("T2").abortReason());
+        assertEquals(TxnStatus.COMMITTED, status(engine, "T1"));
+        assertEquals(Map.of("A", "1", "B", "1"), engine.state().values());
+        assertEquals(List.of(), engine.state().deadlocks());
+    }
+
+    @Test
+    void woundWaitLetsTheOlderWoundTheYounger() {
+        Engine engine = prevent(DeadlockPolicy.WOUND_WAIT, CLASSIC);
+        steps(engine, 3);
+        assertEquals("wounded", engine.state().transaction("T2").abortReason());
+        assertEquals(Map.of("T1", LockMode.X), engine.state().lock("B").holders());
+        finish(engine);
+        assertEquals(TxnStatus.COMMITTED, status(engine, "T1"));
+        assertEquals(Map.of("A", "1", "B", "1"), engine.state().values());
+        assertEquals(List.of(), engine.state().deadlocks());
+    }
+
+    @Test
+    void woundWaitLetsTheYoungerWait() {
+        Engine engine = prevent(DeadlockPolicy.WOUND_WAIT, "W1(A,1) W2(A,2) C1 C2");
+        steps(engine, 2);
+        assertEquals(TxnStatus.BLOCKED, status(engine, "T2"));
+        assertEquals(TxnStatus.COMMITTED, status(finish(engine), "T2"));
+    }
+
+    @Test
+    void waitDieAbortsTheYoungerAtOnce() {
+        Engine engine = finish(prevent(DeadlockPolicy.WAIT_DIE, "W1(A,1) W2(A,2) C1 C2"));
+        assertEquals("wait-die", engine.state().transaction("T2").abortReason());
+        assertEquals(Map.of("A", "1", "B", "0"), engine.state().values());
+    }
+
+    @Test
+    void abortedWaiterUnblocksTheQueueBehindIt() {
+        // T2 waits for X behind T1's S, and T3's S waits behind T2. Wounding T2 lets T3 share with T1.
+        Engine engine = finish(prevent(DeadlockPolicy.WOUND_WAIT, "R1(A) W2(B,1) W2(A,2) R3(A) W1(B,9) C1 C2 C3"));
+        assertEquals("wounded", engine.state().transaction("T2").abortReason());
+        assertEquals(TxnStatus.COMMITTED, status(engine, "T3"));
+    }
+
     @Test
     void namesAreInNaturalOrder() {
         EngineState state = new Engine(Sim.of(Map.of("A10", "0", "A2", "0"), "R10(A2) R2(A10) C10 C2"), LOCKING)
@@ -428,6 +486,9 @@ class EngineTest {
                 EngineState end = engine.state();
                 assertTrue(end.locks().stream().allMatch(l -> l.holders().isEmpty() && l.queue().isEmpty()), name);
                 assertTrue(end.waitEdges().stream().allMatch(e -> e.resolvedStep() != null), name);
+                if (settings.deadlockPolicy() != DeadlockPolicy.DETECT_YOUNGEST) {
+                    assertTrue(end.deadlocks().isEmpty(), name);
+                }
             }
         }
     }

@@ -23,4 +23,9 @@ final class Txn {
     boolean isFinished() {
         return status == TxnStatus.COMMITTED || status == TxnStatus.ABORTED;
     }
+
+    /** Both must have started. Only a started transaction can wait for or hold something. */
+    boolean isOlderThan(Txn other) {
+        return startTs < other.startTs;
+    }
 }
