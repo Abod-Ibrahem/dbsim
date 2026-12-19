@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** Checks the history of a finished run: is it serializable, which anomalies, how recoverable. */
 final class Analyzer {
 
     private final List<Action> history;
@@ -49,13 +48,11 @@ final class Analyzer {
         return commitSteps.containsKey(txn);
     }
 
-    /** The committed writes of an item, oldest first. */
     private List<Action> writes(String item) {
         return history.stream().filter(a -> a.type() == OpType.WRITE && a.item().equals(item) && committed(a.txn()))
                 .toList();
     }
 
-    // ---- Conflict graph: only committed transactions ----
 
     private void findConflicts() {
         for (Action action : history) {
@@ -94,7 +91,6 @@ final class Analyzer {
         }
     }
 
-    /** Takes out transactions that nothing comes before. What is left over is in or behind a cycle. */
     private List<String> serialOrder() {
         List<String> order = new ArrayList<>();
         Set<String> left = new TreeSet<>(NaturalOrder.LABELS);
@@ -110,7 +106,6 @@ final class Analyzer {
         }
     }
 
-    // ---- Anomalies ----
 
     private void findDirtyReads() {
         Set<String> reported = new HashSet<>();
@@ -183,7 +178,6 @@ final class Analyzer {
                 + " -> " + cycle.getFirst(), roles(cycle, items));
     }
 
-    /** Of the edges between two transactions, one that is not an anti-dependency if there is one. */
     private Analysis.Edge strongestEdge(String from, String to) {
         Analysis.Edge best = null;
         for (Analysis.Edge edge : edges) {
@@ -203,7 +197,6 @@ final class Analyzer {
         };
     }
 
-    /** The name of a cycle with one anti-dependency: a read whose value the other transaction replaced. */
     private String singleName(Analysis.Edge read, int cycleLength) {
         if (cycleLength == 2 && hasEdgeBack(read, EdgeType.WR)) {
             return "Non-repeatable read";
@@ -239,7 +232,6 @@ final class Analyzer {
         anomalies.add(new Anomaly(phenomenon, name, description, sorted));
     }
 
-    // ---- Recoverability: all transactions ----
 
     private Recoverability recoverability() {
         boolean strict = true;

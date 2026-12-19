@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Simulations: lists, loading, saving, copying and deleting. Uses JPA. */
 public class SimulationService {
 
     private static final int MAX_NAME = 120;
@@ -23,7 +22,6 @@ public class SimulationService {
         this.jpa = jpa;
     }
 
-    /** All public simulations. */
     public List<SimulationRow> templates() {
         try (EntityManager em = jpa.createEntityManager()) {
             return em.createQuery(list("s.isPublic = true"), SimulationRow.class).getResultList();
@@ -37,7 +35,6 @@ public class SimulationService {
         }
     }
 
-    /** Shared with the administrator's all-simulations table. */
     static String list(String condition) {
         return """
                 SELECT new edu.najah.dbsim.service.SimulationRow(
@@ -63,7 +60,6 @@ public class SimulationService {
         }
     }
 
-    /** Saves everything in one database transaction and returns the id. */
     public int save(AppUser user, SimulationDraft draft) {
         check(user, draft);
         return jpa.inTransaction(em -> {
@@ -76,7 +72,6 @@ public class SimulationService {
                 if (hasRuns(em, draft.id())) {
                     throw new UserException("This simulation already has runs. Duplicate it to change it.");
                 }
-                // Delete the old parts first, because the new ones may use the same names and positions.
                 simulation.getTransactions().clear();
                 em.flush();
                 simulation.getItems().clear();
@@ -92,7 +87,6 @@ public class SimulationService {
         });
     }
 
-    /** Updates the row even if only its items or schedule changed, so that the trigger sets updated_at. */
     private static void touch(EntityManager em, int id) {
         em.createQuery("UPDATE Simulation s SET s.name = s.name WHERE s.simulationId = :id")
                 .setParameter("id", id).executeUpdate();
@@ -111,7 +105,6 @@ public class SimulationService {
         }
     }
 
-    /** Makes a private copy that belongs to the user, and returns its id. */
     public int copy(AppUser user, int id) {
         return jpa.inTransaction(em -> {
             Simulation original = Access.visible(em, user, id);
@@ -148,7 +141,6 @@ public class SimulationService {
     public void delete(AppUser user, int id) {
         jpa.inTransaction(em -> {
             Access.editable(em, user, id);
-            // The database deletes the parts and the runs (ON DELETE CASCADE).
             return em.createQuery("DELETE FROM Simulation s WHERE s.simulationId = :id")
                     .setParameter("id", id).executeUpdate();
         });

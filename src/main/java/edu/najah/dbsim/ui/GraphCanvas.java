@@ -15,7 +15,6 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
-/** Draws who waits for whom. A deadlock is red, and stays until the end of the run. */
 class GraphCanvas extends Canvas {
 
     record Arrow(String from, String to, String item, boolean inDeadlock) {
@@ -38,7 +37,6 @@ class GraphCanvas extends Canvas {
         draw();
     }
 
-    /** Lets the window become smaller again. */
     @Override
     public double minWidth(double height) {
         return 0;
@@ -83,7 +81,6 @@ class GraphCanvas extends Canvas {
         return state.deadlocks().isEmpty() ? null : state.deadlocks().getLast();
     }
 
-    /** The text under the drawing. */
     static String caption(EngineState state, List<Arrow> arrows) {
         EngineState.Deadlock deadlock = lastDeadlock(state);
         if (deadlock != null) {
@@ -93,7 +90,6 @@ class GraphCanvas extends Canvas {
         return arrows.isEmpty() ? "No transaction is waiting." : "An arrow means \"waits for\".";
     }
 
-    /** The transactions stand in a circle, from left to right for two of them. */
     private Map<String, Point2D> places() {
         Map<String, Point2D> places = new LinkedHashMap<>();
         double centerX = getWidth() / 2;
@@ -109,7 +105,6 @@ class GraphCanvas extends Canvas {
         return places;
     }
 
-    /** The waits of this moment, and the waits that made the last deadlock. */
     static List<Arrow> arrows(EngineState state) {
         EngineState.Deadlock deadlock = lastDeadlock(state);
         List<Arrow> arrows = new ArrayList<>();
@@ -133,7 +128,6 @@ class GraphCanvas extends Canvas {
         Point2D from = places.get(arrow.from());
         Point2D to = places.get(arrow.to());
         Point2D direction = to.subtract(from).normalize();
-        // Moved to the side, so that arrows in both directions do not lie on each other.
         Point2D side = new Point2D(-direction.getY(), direction.getX()).multiply(9);
         Point2D start = from.add(direction.multiply(RADIUS)).add(side);
         Point2D end = to.subtract(direction.multiply(RADIUS + 2)).add(side);
@@ -176,7 +170,6 @@ class GraphCanvas extends Canvas {
         }
     }
 
-    /** Written under the circle, so that the colour is not the only sign. The reason of an abort is below it. */
     static String status(EngineState.Txn txn) {
         String status = txn.status().name().toLowerCase();
         return txn.status() == TxnStatus.ABORTED ? "✕ " + status : status;

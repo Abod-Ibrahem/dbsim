@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javafx.scene.control.Label;
 
-/** Shows the errors of a form under it, instead of in a new window. */
 final class FormMessages {
 
     private record Result<T>(T value, RuntimeException error) {

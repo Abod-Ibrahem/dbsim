@@ -1,7 +1,6 @@
-# bad_shop workload: how the shop application uses its database.
 database: bad_shop
 transactions:
-  transfer:                      # expected: C001 (lost update), C003 (lock order)
+  transfer:
     isolation: READ COMMITTED
     frequency: high
     params: [from_id, to_id, amount]
@@ -11,7 +10,7 @@ transactions:
       - sql: UPDATE shop.accounts SET balance = :bal - :amount WHERE id = :from_id
       - sql: UPDATE shop.accounts SET balance = balance + :amount WHERE id = :to_id
 
-  register:                      # expected: C004 (check-then-insert, users.email has no UNIQUE)
+  register:
     isolation: READ COMMITTED
     params: [email]
     steps:
@@ -20,7 +19,7 @@ transactions:
         guard: "n == 0"
       - sql: INSERT INTO shop.users (email) VALUES (:email)
 
-  place_order:                   # expected: C005 (MAX(id)+1)
+  place_order:
     isolation: READ COMMITTED
     params: [customer_id, total]
     steps:
@@ -28,20 +27,20 @@ transactions:
         into: next_id
       - sql: INSERT INTO shop.orders (id, customer_id, order_date, total) VALUES (:next_id, :customer_id, current_date, :total)
 
-  find_customer:                 # expected: P002 (function on column, no expression index)
+  find_customer:
     isolation: READ COMMITTED
     frequency: high
     params: [email]
     steps:
       - sql: SELECT id, full_name FROM shop.customers WHERE lower(email) = lower(:email)
 
-  list_orders:                   # expected: P004 (OFFSET pagination)
+  list_orders:
     isolation: READ COMMITTED
     params: [offset]
     steps:
       - sql: SELECT id, order_date, total FROM shop.orders ORDER BY id LIMIT 20 OFFSET :offset
 
-  monthly_report:                # expected: C006 (REPEATABLE READ without retry)
+  monthly_report:
     isolation: REPEATABLE READ
     retry_on_serialization_failure: false
     params: [month_start]

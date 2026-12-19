@@ -9,7 +9,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The views, functions and triggers of the database, for the Database screen. Users reach only their own rows. */
 public class DatabaseTools {
 
     private static final String OWN_RUN =
@@ -52,7 +51,6 @@ public class DatabaseTools {
             this.source = source;
         }
 
-        /** The view that lists the numbers this function can be called with. */
         public View source() {
             return source;
         }
@@ -101,7 +99,6 @@ public class DatabaseTools {
         }
     }
 
-    /** The numbers (first column) of the rows that the user may see. */
     public List<Integer> ids(AppUser user, View view) {
         return show(user, view).rows().stream().map(row -> Integer.valueOf(row.getFirst())).toList();
     }
@@ -120,7 +117,6 @@ public class DatabaseTools {
         }
     }
 
-    /** Tries to change a saved event. A trigger rejects it; this returns the message of the trigger. */
     public String tryToChangeAnEvent(AppUser user, int runId) {
         checkVisible(user, View.EXECUTION_SUMMARY, runId);
         String sql = "UPDATE execution_event SET message = 'changed' WHERE execution_id = ?";

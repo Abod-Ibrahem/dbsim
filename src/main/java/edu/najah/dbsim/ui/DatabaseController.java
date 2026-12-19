@@ -9,7 +9,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 
-/** Shows the views, functions and triggers of the database. */
 public class DatabaseController extends Controller {
 
     @FXML private ComboBox<DatabaseTools.View> view;

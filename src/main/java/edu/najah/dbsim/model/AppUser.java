@@ -12,7 +12,6 @@ import java.time.OffsetDateTime;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** A person who can log in. */
 @Entity
 @Table(name = "app_user")
 public class AppUser {

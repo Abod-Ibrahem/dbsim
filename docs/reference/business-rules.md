@@ -1,10 +1,10 @@
 # Reference — Conceptual design and business rules
 
-This is the conceptual design submitted to the Database course (Crow's Foot: `ERD_CrowsFoot.drawio` /
-`erd-crowsfoot.png`; UML: `ERD_UML.drawio` / `erd-uml.png`). The logical design (submitted next) is
+The editable conceptual designs are `ERD_CrowsFoot.drawio` and `ERD_UML.drawio`. The logical design is
 `Referential_Integrity_Schema.drawio` + `docs/database/01_create_tables.sql`; `docs/03-database.md`
-explains the mapping. Surrogate keys are integer identity columns in the logical design (the UML
-diagram still shows the earlier UUID domain).
+explains the mapping. Surrogate identifiers in the current UML use the Integer domain, matching the
+integer identity columns of the SQL schema. The PNG previews were exported from the earlier
+conceptual design; use the editable Draw.io files for the latest version.
 Rule IDs (BR-xx) are referenced from code comments, tests and other docs.
 
 ## 1. Business rules

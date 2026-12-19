@@ -19,7 +19,6 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TableView;
 import javafx.util.StringConverter;
 
-/** User roles, audit rule settings, and access to all simulations. */
 public class AdminController extends Controller {
 
     @FXML private TabPane tabs;

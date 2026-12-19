@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The lines of the compare screen, with the numbers of sample runs 1 and 2 of "Lost update". */
 class CompareControllerTest {
 
     private static final RunRow STRICT = new RunRow(1, 1, "Lost update", "Omar Saleh", ConcurrencyMode.STRICT_2PL,

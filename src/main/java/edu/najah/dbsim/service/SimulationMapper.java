@@ -15,10 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Converts a simulation between the database and the engine. */
 final class SimulationMapper {
 
-    /** The database keys of the parts of a simulation. */
     record Ids(Map<String, Integer> items, Map<String, Integer> transactions, Map<OpRef, Integer> operations) {
     }
 
@@ -56,7 +54,6 @@ final class SimulationMapper {
         return ids;
     }
 
-    /** Adds the parts of the definition to a simulation that has none. */
     static void fill(Simulation simulation, SimulationDef definition, Map<String, String> descriptions) {
         Map<String, DataItem> items = new HashMap<>();
         definition.items().forEach(i -> items.put(i.key(), simulation.addItem(i.key(), i.value())));

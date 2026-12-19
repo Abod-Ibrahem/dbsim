@@ -7,7 +7,6 @@ import edu.najah.dbsim.model.Phenomenon;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Hand-made histories, because the engine never produces some of them. */
 class AnalyzerTest {
 
     private static Action read(int step, String txn, String item, int version, String writer) {

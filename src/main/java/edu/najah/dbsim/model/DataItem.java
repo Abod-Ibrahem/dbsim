@@ -12,7 +12,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** A value that transactions read and write. The value is JSON text, such as 100. */
 @Entity
 @Table(name = "data_item")
 public class DataItem {

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Database tests need a local db.properties file; without one they are skipped. */
 public final class TestDatabase {
 
     private TestDatabase() {

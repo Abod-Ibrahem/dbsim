@@ -17,7 +17,6 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.StackPane;
 
-/** Runs a simulation step by step. */
 public class RunController extends Controller {
 
     private record EventRow(int step, EngineEvent event) {
@@ -65,7 +64,6 @@ public class RunController extends Controller {
         Tables.column(transactions, "Commit", 60, t -> Format.text(t.commitTs()));
         Tables.column(transactions, "Note", 180, RunController::note);
 
-        // MVCC uses versions in place of locks.
         boolean mvcc = session.settings().mode() == ConcurrencyMode.MVCC_SI;
         dataTitle.setText(mvcc ? "Versions" : "Locks");
         locks.setVisible(!mvcc);
@@ -128,7 +126,6 @@ public class RunController extends Controller {
                 : version.number() == 0 ? "committed" : "committed in step " + version.commitTs();
     }
 
-    /** How far the run is with this operation. */
     private String progress(OpRef ref) {
         EngineState.Txn txn = state.transaction(ref.txn());
         if (ref.seq() < txn.nextSeq()) {
@@ -200,7 +197,6 @@ public class RunController extends Controller {
         step(true);
     }
 
-    /** Runs a step in the background. Every step is saved before it is shown. */
     private void step(boolean untilTheEnd) {
         enableButtons(false);
         app.background(session::step, step -> {

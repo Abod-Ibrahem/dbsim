@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import edu.najah.dbsim.engine.EngineState;
 import org.junit.jupiter.api.Test;
 
-/** How a version is described on the run screen. */
 class RunControllerTest {
 
     @Test

@@ -2,7 +2,6 @@ package edu.najah.dbsim.engine;
 
 import java.util.List;
 
-/** Everything the engine needs to know about a simulation. */
 public record SimulationDef(List<ItemDef> items, List<TxnDef> transactions, List<OpRef> schedule) {
 
     public SimulationDef {

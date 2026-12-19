@@ -16,7 +16,6 @@ import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
-/** Asks how to run a simulation, and shows only combinations that are possible. */
 final class RunDialog {
 
     private RunDialog() {

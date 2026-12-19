@@ -16,7 +16,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** The expected results of 04-engine.md section 10, for the features in the plan. */
 class GoldenScenarioTest {
 
     private static final String LOST_UPDATE = "R1(A) R2(A) W1(A,70) W2(A,50) C1 C2";

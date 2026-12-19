@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-/** The connection settings, read from db.properties. */
 public record DbConfig(String url, String user, String password) {
 
     public static final Path DEFAULT_FILE = Path.of("db.properties");
@@ -34,7 +33,6 @@ public record DbConfig(String url, String user, String password) {
         return value;
     }
 
-    /** Leaves the password out, so that it is never printed by accident. */
     @Override
     public String toString() {
         return "DbConfig[url=" + url + ", user=" + user + "]";

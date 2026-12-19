@@ -6,7 +6,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/** Opens JDBC connections. The caller closes each connection, best with try-with-resources. */
 public class Database {
 
     private final DbConfig config;
@@ -23,7 +22,6 @@ public class Database {
         }
     }
 
-    /** Connects and reads one row, so that a wrong setup is noticed when the app starts. */
     public void check() {
         try (Connection connection = connect();
              Statement statement = connection.createStatement();
@@ -34,7 +32,6 @@ public class Database {
         }
     }
 
-    /** Turns an SQLSTATE code into a message for the user. */
     private String explain(SQLException e) {
         String state = e.getSQLState() == null ? "" : e.getSQLState();
         return switch (state) {

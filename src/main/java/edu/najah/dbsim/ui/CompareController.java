@@ -10,7 +10,6 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.util.StringConverter;
 
-/** Two runs of the same simulation, side by side. */
 public class CompareController extends Controller {
 
     record Line(String name, String first, String second) {
@@ -34,7 +33,6 @@ public class CompareController extends Controller {
         second = ordered.getLast();
     }
 
-    /** The older run first. */
     static List<RunRow> inOrder(RunRow one, RunRow other) {
         return one.id() < other.id() ? List.of(one, other) : List.of(other, one);
     }
@@ -96,7 +94,6 @@ public class CompareController extends Controller {
         table.getItems().setAll(lines(firstBox.getValue(), secondBox.getValue()));
     }
 
-    /** The numbers come from the view v_execution_summary. */
     static List<Line> lines(RunRow first, RunRow second) {
         return List.of(
                 line("Mode", run -> Format.name(run.mode()), first, second),

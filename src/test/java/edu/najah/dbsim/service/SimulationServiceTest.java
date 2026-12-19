@@ -44,7 +44,6 @@ class SimulationServiceTest extends ServiceTest {
                         new OpRef("T1", 3), new OpRef("T2", 3)));
     }
 
-    /** The same operations as in lostUpdate, with other items and in another order. */
     private static SimulationDef changed(String value) {
         return new SimulationDef(List.of(new ItemDef("A", value), new ItemDef("B", "\"text\"")),
                 lostUpdate().transactions(), List.of(new OpRef("T2", 1), new OpRef("T1", 1), new OpRef("T1", 2),
@@ -69,7 +68,6 @@ class SimulationServiceTest extends ServiceTest {
         return simulations.mine(user).stream().map(SimulationRow::name).toList();
     }
 
-    /** All parts of a simulation in one line, to compare two of them. */
     private static String parts(Simulation simulation) {
         String items = simulation.getItems().stream().map(i -> i.getItemKey() + "=" + i.getInitialValue())
                 .collect(Collectors.joining(" "));

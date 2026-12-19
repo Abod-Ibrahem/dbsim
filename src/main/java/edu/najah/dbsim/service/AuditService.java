@@ -16,7 +16,6 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Audits: reads the views with JDBC, and changes the status of a finding with JPA. */
 public class AuditService {
 
     private final Jpa jpa;
@@ -27,7 +26,6 @@ public class AuditService {
         this.database = database;
     }
 
-    /** The user's own audits, or all of them for an admin. The newest first. */
     public List<AuditRow> list(AppUser user) {
         String sql = """
                 SELECT v.*, u.full_name FROM v_audit_report v JOIN app_user u ON u.user_id = v.owner_id
@@ -52,7 +50,6 @@ public class AuditService {
         }
     }
 
-    /** One audit, read again. */
     public AuditRow get(AppUser user, int auditId) {
         return list(user).stream().filter(a -> a.id() == auditId).findFirst()
                 .orElseThrow(() -> new UserException("This audit does not exist, or you may not open it."));
@@ -80,7 +77,6 @@ public class AuditService {
         }
     }
 
-    /** Only the owner of the audit can do this. A trigger then updates the score, so read it again. */
     public void setStatus(AppUser user, int findingId, FindingStatus status) {
         jpa.inTransaction(em -> {
             Finding finding = em.find(Finding.class, findingId);

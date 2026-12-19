@@ -4,7 +4,6 @@ import edu.najah.dbsim.model.EventType;
 import edu.najah.dbsim.model.TxnStatus;
 import java.util.List;
 
-/** Everything about one saved run. */
 public record RunDetails(RunRow run, List<Txn> transactions, List<Event> events, List<Deadlock> deadlocks,
                          List<AnomalyRow> anomalies) {
 

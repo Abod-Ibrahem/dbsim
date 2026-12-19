@@ -10,10 +10,8 @@ import jakarta.persistence.EntityManager;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-/** Administrator-only actions. Authorisation always uses the current database role. */
 public class AdminService {
 
-    /** Safe to display: contains no password hash. */
     public record UserRow(int id, String name, String email, UserRole role, OffsetDateTime createdAt) { }
 
     public record RuleRow(String code, String title, String description, RuleCategory category,
@@ -47,7 +45,6 @@ public class AdminService {
 
     public void changeRole(AppUser actor, int userId, UserRole role) {
         jpa.inTransaction(em -> {
-            // Serialize role writes so concurrent demotions cannot remove the last two admins.
             em.createNativeQuery("LOCK TABLE dbsim.app_user IN SHARE ROW EXCLUSIVE MODE").executeUpdate();
             requireAdmin(em, actor);
             if (role == null) {
@@ -67,7 +64,6 @@ public class AdminService {
         });
     }
 
-    /** Saves the catalog setting; existing audits and findings are left intact. */
     public void setRuleEnabled(AppUser actor, String code, boolean enabled) {
         jpa.inTransaction(em -> {
             requireAdmin(em, actor);

@@ -8,7 +8,6 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Builds simulations from the short notation of the docs, such as "R1(A) W1(A,70) C1". */
 final class Sim {
 
     private static final Pattern OPERATION = Pattern.compile("([RWCA])(\\d+)(?:\\((\\w+)(?:,(\\w+))?\\))?");

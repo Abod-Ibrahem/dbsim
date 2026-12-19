@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** What the drawing shows. The drawing itself is checked by looking at it. */
 class GraphCanvasTest {
 
     private static EngineState state(List<EngineState.WaitEdge> edges, List<EngineState.Deadlock> deadlocks) {
@@ -18,7 +17,6 @@ class GraphCanvasTest {
                 Map.of(), List.of(), List.of(), edges, deadlocks);
     }
 
-    /** Step 4 of "Classic deadlock": both waits ended when T2 was aborted. */
     private static final EngineState CLASSIC = state(
             List.of(new EngineState.WaitEdge("T1", "T2", "B", 3, 4), new EngineState.WaitEdge("T2", "T1", "A", 4, 4)),
             List.of(new EngineState.Deadlock(List.of("T1", "T2"), "T2", 4)));

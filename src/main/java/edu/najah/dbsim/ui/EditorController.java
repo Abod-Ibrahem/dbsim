@@ -25,7 +25,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 
-/** Builds a simulation: items, transactions, and the schedule. */
 public class EditorController extends Controller {
 
     @FXML private Label title;
@@ -65,7 +64,6 @@ public class EditorController extends Controller {
     private boolean readOnly;
     private boolean dirty;
 
-    /** The id is null for a new simulation. */
     void setSimulation(Integer id) {
         simulationId = id;
     }
@@ -119,7 +117,6 @@ public class EditorController extends Controller {
                 .or(selectedStep.greaterThanOrEqualTo(Bindings.size(steps).subtract(1))));
     }
 
-    /** Clicking a row copies it into the form below, to change it or add a similar one. */
     private void fillFormsFromSelection() {
         itemTable.getSelectionModel().selectedItemProperty().addListener((o, old, item) -> {
             if (item != null) {
@@ -163,7 +160,6 @@ public class EditorController extends Controller {
         start();
     }
 
-    /** From now on, every change is checked and remembered. */
     private void start() {
         changed();
         dirty = false;
@@ -202,7 +198,6 @@ public class EditorController extends Controller {
         return EditorModel.definition(items, labels, steps);
     }
 
-    // ---- Items ----
 
     @FXML
     private void addItem() {
@@ -211,7 +206,6 @@ public class EditorController extends Controller {
         itemValue.clear();
     }
 
-    /** Operations that use the item follow it when it gets a new name. */
     @FXML
     private void changeItem() {
         int index = itemTable.getSelectionModel().getSelectedIndex();
@@ -231,7 +225,6 @@ public class EditorController extends Controller {
         items.remove(itemTable.getSelectionModel().getSelectedIndex());
     }
 
-    // ---- Transactions ----
 
     @FXML
     private void addTxn() {
@@ -246,9 +239,7 @@ public class EditorController extends Controller {
         labels.remove(label);
     }
 
-    // ---- Schedule ----
 
-    /** Adds the operation after the selected one, or at the end. */
     @FXML
     private void addStep() {
         int selected = schedule.getSelectionModel().getSelectedIndex();
@@ -299,7 +290,6 @@ public class EditorController extends Controller {
         schedule.scrollTo(Math.max(0, index - 3));
     }
 
-    // ---- Saving ----
 
     @FXML
     private void save() {

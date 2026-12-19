@@ -5,7 +5,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 
-/** All public simulations. */
 public class TemplatesController extends Controller {
 
     @FXML private TableView<SimulationRow> table;
@@ -30,7 +29,6 @@ public class TemplatesController extends Controller {
         startRun(selected());
     }
 
-    /** Makes a private copy and opens it. */
     @FXML
     private void use() {
         int id = selected();

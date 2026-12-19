@@ -50,8 +50,8 @@ contains `ALL SCHEMA SMOKE TESTS PASSED`.
 | Derived attributes (/commitCount …) | not stored | view `v_execution_summary` |
 
 Logical-level decisions to explain in the oral exam:
-1. **Integer identity keys** instead of the UUID domain noted in the conceptual UML: readable keys in
-   SQL, INSERTs and pgAdmin; the app never exposes keys to users.
+1. **Integer identity keys**: readable keys in SQL, INSERTs and pgAdmin; the app never exposes keys
+   to users. The current editable UML uses the same Integer domain for surrogate identifiers.
 2. **Composite FKs to `transaction_run (execution_id, transaction_id)`**. `dependency_edge` uses one
    `execution_id` column for both its source and target FKs, so an edge can never join runs of two
    executions (BR-48).

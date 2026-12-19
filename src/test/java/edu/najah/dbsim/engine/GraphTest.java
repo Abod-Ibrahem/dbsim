@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 
 class GraphTest {
 
-    /** Makes a graph from edges such as "T1 T2". */
     private static Graph graph(String... edges) {
         Graph graph = new Graph();
         for (String edge : edges) {

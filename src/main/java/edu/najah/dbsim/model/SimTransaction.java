@@ -15,7 +15,6 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One transaction of a simulation, such as T1. */
 @Entity
 @Table(name = "sim_transaction")
 public class SimTransaction {

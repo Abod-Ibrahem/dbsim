@@ -14,7 +14,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** One operation of a transaction, such as WRITE(A, 70). */
 @Entity
 @Table(name = "operation")
 public class Operation {

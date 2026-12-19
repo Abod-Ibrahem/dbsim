@@ -8,7 +8,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableView;
 
-/** The saved runs that the user may see. */
 public class RunsController extends Controller {
 
     @FXML private TableView<RunRow> table;
@@ -76,7 +75,6 @@ public class RunsController extends Controller {
         runPdf(table.getSelectionModel().getSelectedItem().id());
     }
 
-    /** Two runs of the same simulation. */
     @FXML
     private void compare() {
         List<RunRow> two = List.copyOf(table.getSelectionModel().getSelectedItems());

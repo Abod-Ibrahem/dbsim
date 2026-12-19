@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** A rule that an audit checks, such as S001. */
 @Entity
 @Table(name = "audit_rule")
 public class AuditRule {

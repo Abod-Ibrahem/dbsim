@@ -16,7 +16,6 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Reads saved runs with JDBC. Users see the runs they started and the runs of their own simulations. */
 public class RunQueries {
 
     private static final String VISIBLE = """
@@ -36,7 +35,6 @@ public class RunQueries {
         this.database = database;
     }
 
-    /** The newest runs first. */
     public List<RunRow> list(AppUser user) {
         return query(VISIBLE + " ORDER BY v.execution_id DESC", RunQueries::runRow,
                 Access.isAdmin(user), user.getUserId(), user.getUserId());

@@ -5,7 +5,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 
-/** The simulations of the logged-in user. */
 public class SimulationsController extends Controller {
 
     @FXML private TableView<SimulationRow> table;

@@ -15,7 +15,6 @@ import jakarta.persistence.EntityManager;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Simulations go from the database into the engine. */
 class SimulationMapperTest extends ServiceTest {
 
     private SimulationDef load(int simulationId) {

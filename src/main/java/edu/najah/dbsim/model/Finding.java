@@ -15,7 +15,6 @@ import java.math.BigDecimal;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** A problem that an audit found. Only its status can change. */
 @Entity
 @Table(name = "finding")
 public class Finding {

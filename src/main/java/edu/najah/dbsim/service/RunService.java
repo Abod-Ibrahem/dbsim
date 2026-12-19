@@ -15,12 +15,10 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Starts and continues runs. */
 public class RunService {
 
     private static final String NOT_AVAILABLE = "not available";
 
-    /** Work in one JDBC transaction. */
     private interface Work<T> {
         T run(Connection connection) throws SQLException;
     }
@@ -44,7 +42,6 @@ public class RunService {
         }
     }
 
-    /** Opens an unfinished run where it stopped. */
     public RunSession resume(AppUser user, int runId) {
         try (EntityManager em = jpa.createEntityManager()) {
             Execution run = em.find(Execution.class, runId);
@@ -69,7 +66,6 @@ public class RunService {
         }
     }
 
-    /** The recoverability of a finished run. It is not in the database, so the run is repeated to find it. */
     public String recoverability(AppUser user, int runId) {
         new RunQueries(database).details(user, runId);
         try (EntityManager em = jpa.createEntityManager()) {
@@ -80,7 +76,6 @@ public class RunService {
             Engine engine = Engine.replay(definition(run.getSimulation()), settings(run), run.getCurrentStep());
             return engine.isFinished() ? engine.analysis().recoverability().toString() : NOT_AVAILABLE;
         } catch (UserException | IllegalStateException e) {
-            // The run uses features that this app does not support, such as SCAN.
             return NOT_AVAILABLE;
         }
     }

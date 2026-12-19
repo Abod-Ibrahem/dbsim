@@ -33,7 +33,6 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
-/** What all screens share: the services, the logged-in user, moving between screens, and background work. */
 public class AppContext {
 
     final AuthService auth;
@@ -48,7 +47,6 @@ public class AppContext {
     private final Jpa jpa;
     private final Stage stage;
     private final HostServices hostServices;
-    /** One thread, so that work is done in the order it was started. */
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "background-work");
         thread.setDaemon(true);
@@ -59,7 +57,6 @@ public class AppContext {
 
     private AppUser user;
     private MainController main;
-    /** The screen next to the menu. */
     private Controller current;
 
     public AppContext(DbConfig config, Stage stage, HostServices hostServices) {
@@ -90,7 +87,6 @@ public class AppContext {
         jpa.close();
     }
 
-    /** The person who is logged in, or null. */
     AppUser user() {
         return user;
     }
@@ -99,12 +95,10 @@ public class AppContext {
         return stage;
     }
 
-    /** Greater than 0 while something runs in the background. */
     ReadOnlyIntegerProperty runningTasks() {
         return runningTasks.getReadOnlyProperty();
     }
 
-    // ---- Moving between screens ----
 
     public void showLogin() {
         user = null;
@@ -118,7 +112,6 @@ public class AppContext {
         setRoot(load("register").getRoot());
     }
 
-    /** Remembers who is logged in until they log out. */
     void showMain(AppUser loggedIn) {
         user = loggedIn;
         FXMLLoader loader = load("main");
@@ -127,16 +120,10 @@ public class AppContext {
         main.openFirst();
     }
 
-    /** Shows a screen inside the main window, next to the menu. */
     void show(String screen) {
         show(screen, controller -> { });
     }
 
-    /**
-     * Shows a screen inside the main window, next to the menu.
-     *
-     * @param setup gives the screen what it needs, such as the simulation to show
-     */
     <C extends Controller> void show(String screen, Consumer<C> setup) {
         if ("admin".equals(screen) && (user == null || user.getRole() != UserRole.ADMIN)) {
             showError(new UserException("Only administrators may use the admin panel."));
@@ -151,7 +138,6 @@ public class AppContext {
         main.select(screen);
     }
 
-    /** False if the user wants to stay on the open screen, for example to save first. */
     private boolean mayLeave() {
         return current == null || current.mayLeave();
     }
@@ -190,14 +176,7 @@ public class AppContext {
         }
     }
 
-    // ---- Background work and messages ----
 
-    /**
-     * Runs slow work without freezing the window. Errors are shown to the user.
-     *
-     * @param done  gets the result, on the screen thread
-     * @param atEnd runs at the end, also after an error
-     */
     <T> void background(Supplier<T> work, Consumer<T> done, Runnable atEnd) {
         Task<T> task = new Task<>() {
             @Override
@@ -239,7 +218,6 @@ public class AppContext {
         return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
     }
 
-    /** Opens a file, such as a PDF, in the program the computer uses for it. */
     void openFile(Path file) {
         hostServices.showDocument(file.toUri().toString());
     }

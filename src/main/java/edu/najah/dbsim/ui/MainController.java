@@ -10,7 +10,6 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/** The main window: the menu on the left and the open screen next to it. */
 public class MainController extends Controller {
 
     @FXML private Label userName;
@@ -29,7 +28,6 @@ public class MainController extends Controller {
         busy.visibleProperty().bind(app.runningTasks().greaterThan(0));
     }
 
-    /** The name of the screen is in the userData of each menu button. */
     @FXML
     private void openScreen(ActionEvent event) {
         app.show((String) ((Node) event.getSource()).getUserData());
@@ -43,7 +41,6 @@ public class MainController extends Controller {
         content.getChildren().setAll(screen);
     }
 
-    /** Shows which menu item is open. */
     void select(String screen) {
         for (Node node : menu.getChildren()) {
             if (node instanceof Button button) {

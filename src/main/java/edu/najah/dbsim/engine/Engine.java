@@ -15,10 +15,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Runs a simulation one operation at a time. It knows nothing about screens or the database, and the
- * same input always gives the same result.
- */
 public final class Engine {
 
     public static final String VERSION = "1.0.0";
@@ -47,7 +43,6 @@ public final class Engine {
                 ? new TwoPhaseLocking(this, def, settings) : new Mvcc(this, def, settings.isolation());
     }
 
-    /** A new engine that has already run this many steps. */
     public static Engine replay(SimulationDef def, RunSettings settings, int steps) {
         Engine engine = new Engine(def, settings);
         for (int i = 0; i < steps; i++) {
@@ -91,7 +86,6 @@ public final class Engine {
         return new StepResult(state(), List.copyOf(events));
     }
 
-    /** The first operation in the schedule whose transaction is active and has reached it. */
     private OpRef nextOperation() {
         for (OpRef ref : def.schedule()) {
             Txn txn = txns.get(ref.txn());
@@ -119,7 +113,6 @@ public final class Engine {
         control.abort(txn);
     }
 
-    /** Prevents deadlocks, or finds and breaks them, depending on the settings. */
     private void handleWaiting() {
         updateWaitEdges();
         if (settings.deadlockPolicy() != DeadlockPolicy.DETECT_YOUNGEST) {
@@ -146,7 +139,6 @@ public final class Engine {
         return graph.findCycle();
     }
 
-    /** Adds the new waits to the list of edges, and marks the ones that ended in this step. */
     private void updateWaitEdges() {
         Set<Wait> added = new LinkedHashSet<>(control.waits());
         for (int i = 0; i < waitEdges.size(); i++) {
@@ -176,7 +168,6 @@ public final class Engine {
         history.add(action);
     }
 
-    /** The result of the finished run, or null before that. */
     public Analysis analysis() {
         return analysis;
     }

@@ -1,7 +1,3 @@
---
--- bad_shop: a deliberately flawed schema used to test the auditor.
--- Shaped like `pg_dump --schema-only --no-owner --no-privileges` output.
---
 SET statement_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;

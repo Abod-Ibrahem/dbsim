@@ -16,7 +16,6 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A simulation: data items, transactions and the order of their operations. */
 @Entity
 @Table(name = "simulation")
 public class Simulation {

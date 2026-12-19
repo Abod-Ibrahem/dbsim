@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/** Other runs may exist, so the tests look only at the sample runs 1 to 12. */
 class RunQueriesTest extends ServiceTest {
 
     private static final int SAMPLE_RUNS = 12;

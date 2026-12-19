@@ -16,7 +16,6 @@ import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperReport;
 
-/** Makes the PDF reports with JasperReports. The queries are in the .jrxml files. */
 public class ReportService {
 
     private final Database database;

@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/** Other audits may exist, so the tests look only at the sample audits 1 to 6. */
 class AuditServiceTest extends ServiceTest {
 
     private static final int SAMPLE_AUDITS = 6;
@@ -29,7 +28,6 @@ class AuditServiceTest extends ServiceTest {
         }
     }
 
-    /** A finished audit with one ERROR, so its score is 90. */
     private int newAudit(AppUser owner) throws Exception {
         int audit = insert("INSERT INTO audit (owner_id, input_level) VALUES (" + owner.getUserId()
                 + ", 1) RETURNING audit_id");

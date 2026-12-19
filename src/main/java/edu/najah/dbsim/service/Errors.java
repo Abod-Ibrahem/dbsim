@@ -5,13 +5,11 @@ import java.sql.SQLException;
 import org.postgresql.util.PSQLException;
 import org.postgresql.util.ServerErrorMessage;
 
-/** Turns exceptions into messages for the user. */
 public final class Errors {
 
     private Errors() {
     }
 
-    /** Wraps any exception in a UserException, so that the screens can show its message. */
     public static UserException wrap(Throwable error) {
         return error instanceof UserException e ? e : new UserException(message(error), error);
     }

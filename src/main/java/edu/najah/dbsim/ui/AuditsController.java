@@ -5,7 +5,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 
-/** The audits that the user may see. */
 public class AuditsController extends Controller {
 
     @FXML private TableView<AuditRow> table;

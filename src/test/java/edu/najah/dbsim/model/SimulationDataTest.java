@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/** Loads and saves users and simulations. Other rows may exist, so it finds the sample rows by id. */
 class SimulationDataTest {
 
     private Jpa jpa;
@@ -93,7 +92,6 @@ class SimulationDataTest {
         assertTrue(scan.getPredicate().contains("on_call"), scan.getPredicate());
     }
 
-    /** Rolls back at the end, so it leaves nothing in the database. */
     @Test
     void simulationIsSavedWithAllItsParts() {
         em.getTransaction().begin();
@@ -119,7 +117,6 @@ class SimulationDataTest {
         em.getTransaction().rollback();
     }
 
-    /** Rolls back at the end, so it leaves nothing in the database. */
     @Test
     void userIsSaved() {
         em.getTransaction().begin();

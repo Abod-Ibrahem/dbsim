@@ -6,7 +6,6 @@ import edu.najah.dbsim.model.IsolationLevel;
 import java.util.ArrayList;
 import java.util.List;
 
-/** How a simulation is run. Only the combinations that the engine can already do are possible. */
 public record RunSettings(ConcurrencyMode mode, IsolationLevel isolation, DeadlockPolicy deadlockPolicy) {
 
     public RunSettings {

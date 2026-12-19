@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 
 class EngineStateTest {
 
-    /** Step 4 of sample run 6 ("Classic deadlock"): T2 is aborted, so T1 gets the lock on B. */
     private static EngineState deadlockState() {
         return new EngineState(4, false,
                 List.of(new EngineState.Txn("T1", TxnStatus.ACTIVE, 1, null, null, 2, List.of()),

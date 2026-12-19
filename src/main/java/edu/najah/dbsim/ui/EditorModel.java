@@ -12,13 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The logic of the simulation editor, without the screen. The editor shows one list of steps. The order
- * of the operations in each transaction follows from it, so it always fits the schedule.
- */
 final class EditorModel {
 
-    /** One line of the schedule. */
     record Step(String txn, OpType type, String item, String value) {
 
         @Override
@@ -51,7 +46,6 @@ final class EditorModel {
         }).toList();
     }
 
-    /** The first of T1, T2, T3 ... that is free. */
     static String nextLabel(String prefix, Collection<String> used) {
         int number = 1;
         while (used.contains(prefix + number)) {
@@ -60,7 +54,6 @@ final class EditorModel {
         return prefix + number;
     }
 
-    /** What the user typed, as JSON: numbers, true, false, null and JSON stay as they are; other text gets quotes. */
     static String json(String typed) {
         String text = typed.trim();
         boolean isJson = text.matches("-?(0|[1-9]\\d*)(\\.\\d+)?([eE][+-]?\\d+)?|true|false|null")

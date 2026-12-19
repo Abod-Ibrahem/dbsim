@@ -7,10 +7,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A picture of the engine after a step. It never changes. Locks are only used by Strict 2PL, and
- * versions only by MVCC; the other list is empty.
- */
 public record EngineState(int step, boolean finished, List<Txn> transactions, Map<String, String> values,
                           List<Lock> locks, List<Version> versions, List<WaitEdge> waitEdges,
                           List<Deadlock> deadlocks) {
@@ -24,7 +20,6 @@ public record EngineState(int step, boolean finished, List<Txn> transactions, Ma
         deadlocks = List.copyOf(deadlocks);
     }
 
-    /** nextSeq is the number of the next operation. startTs and commitTs are steps. */
     public record Txn(String label, TxnStatus status, Integer startTs, Integer commitTs, String abortReason,
                       int nextSeq, List<String> waitingFor) {
 
@@ -33,7 +28,6 @@ public record EngineState(int step, boolean finished, List<Txn> transactions, Ma
         }
     }
 
-    /** The first request in the queue is the next one to get the lock. */
     public record Lock(String item, Map<String, LockMode> holders, List<Request> queue) {
 
         public Lock {
@@ -45,12 +39,10 @@ public record EngineState(int step, boolean finished, List<Txn> transactions, Ma
     public record Request(String txn, LockMode mode) {
     }
 
-    /** Version 0 is the starting value and has no writer. commitTs is null until it is committed. */
     public record Version(String item, int number, String value, String writer, int createdStep, Integer commitTs,
                           boolean aborted) {
     }
 
-    /** resolvedStep is null while the wait lasts. */
     public record WaitEdge(String waiter, String holder, String item, int detectedStep, Integer resolvedStep) {
     }
 
@@ -71,7 +63,6 @@ public record EngineState(int step, boolean finished, List<Txn> transactions, Ma
                 .orElseThrow(() -> new IllegalArgumentException("No lock entry for " + item));
     }
 
-    /** Map.copyOf would lose the order. */
     private static <V> Map<String, V> copy(Map<String, V> map) {
         return Collections.unmodifiableMap(new LinkedHashMap<>(map));
     }

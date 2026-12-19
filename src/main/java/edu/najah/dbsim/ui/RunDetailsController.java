@@ -6,7 +6,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 
-/** One saved run. */
 public class RunDetailsController extends Controller {
 
     @FXML private Label title;
@@ -56,7 +55,6 @@ public class RunDetailsController extends Controller {
                 + Format.name(run.policy()) + "\n" + progress + "\nSerializable: " + run.serializableText()
                 + "   ·   Commits: " + run.commits() + "   ·   Aborts: " + run.aborts() + "   ·   Lock waits: "
                 + run.waits());
-        // Not in the database: the run is repeated to find it.
         background(() -> app.runs.recoverability(app.user(), runId),
                 text -> summary.setText(summary.getText() + "   ·   Recoverability: " + text));
         transactions.getItems().setAll(details.transactions());

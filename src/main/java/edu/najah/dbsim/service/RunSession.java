@@ -10,7 +10,6 @@ import edu.najah.dbsim.engine.StepResult;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-/** A run that is going on: every step runs in the engine and is saved in the database. */
 public class RunSession {
 
     private final int runId;
@@ -32,7 +31,6 @@ public class RunSession {
         engine = Engine.replay(definition, settings, stepsDone);
     }
 
-    /** Runs one step and saves it. If saving fails, the engine goes back, so that it can be tried again. */
     public synchronized StepResult step() {
         int before = engine.state().step();
         StepResult result = engine.step();
@@ -76,7 +74,6 @@ public class RunSession {
         return engine.isFinished();
     }
 
-    /** The result of the finished run, or null before that. */
     public synchronized Analysis analysis() {
         return engine.analysis();
     }

@@ -13,7 +13,6 @@ import javafx.scene.control.TextArea;
 import javafx.scene.layout.HBox;
 import javafx.util.StringConverter;
 
-/** One audit and its findings. */
 public class AuditController extends Controller {
 
     private record Loaded(AuditRow audit, List<FindingRow> findings) {
@@ -89,7 +88,6 @@ public class AuditController extends Controller {
         }
     }
 
-    /** A trigger in the database changes the score, so everything is read again. */
     @FXML
     private void changeStatus() {
         int findingId = table.getSelectionModel().getSelectedItem().id();

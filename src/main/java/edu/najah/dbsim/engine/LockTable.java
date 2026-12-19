@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Who holds and who waits for the lock of each item. */
 final class LockTable {
 
     record Request(String txn, LockMode mode, boolean upgrade) {
@@ -30,12 +29,10 @@ final class LockTable {
         return Collections.unmodifiableSet(entries.keySet());
     }
 
-    /** The mode the transaction holds, or null. */
     LockMode held(String txn, String item) {
         return entries.get(item).holders.get(txn);
     }
 
-    /** The transactions that stop this new request: holders and, unless it is an upgrade, earlier requests. */
     Set<String> blockers(String txn, String item, LockMode mode) {
         Entry entry = entries.get(item);
         Set<String> blockers = conflictingHolders(entry, txn, mode);
@@ -49,7 +46,6 @@ final class LockTable {
         entries.get(item).holders.put(txn, mode);
     }
 
-    /** Adds the request to the queue, upgrades before the others, and returns its position from 1. */
     int enqueue(String txn, String item, LockMode mode) {
         Entry entry = entries.get(item);
         boolean upgrade = entry.holders.containsKey(txn);
@@ -65,12 +61,10 @@ final class LockTable {
         return entries.get(item).holders.remove(txn);
     }
 
-    /** Removes the waiting request of the transaction. */
     void cancel(String txn) {
         entries.values().forEach(entry -> entry.queue.removeIf(r -> r.txn().equals(txn)));
     }
 
-    /** Takes the first request out of the queue and grants it, or returns null if it has to wait longer. */
     Request grantNext(String item) {
         Entry entry = entries.get(item);
         if (entry.queue.isEmpty()) {
@@ -120,7 +114,6 @@ final class LockTable {
         return result;
     }
 
-    /** Only two shared locks are compatible. */
     private static boolean conflict(LockMode a, LockMode b) {
         return a == LockMode.X || b == LockMode.X;
     }

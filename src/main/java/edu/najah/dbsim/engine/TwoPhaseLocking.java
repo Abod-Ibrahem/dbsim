@@ -17,10 +17,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Strict 2PL: values change in place, and write locks are kept until COMMIT or ABORT. */
 final class TwoPhaseLocking implements ConcurrencyControl {
 
-    /** A value and the write that made it. Write 0 is the starting value. */
     private record Value(String text, int write, String writer) {
     }
 
@@ -46,7 +44,6 @@ final class TwoPhaseLocking implements ConcurrencyControl {
     @Override
     public boolean execute(Txn txn, OpDef op) {
         boolean locked = switch (op.type()) {
-            // Read Uncommitted reads without a lock, so it may see a value that is not committed.
             case READ -> isolation == IsolationLevel.READ_UNCOMMITTED || acquire(txn, op, LockMode.S);
             default -> acquire(txn, op, LockMode.X);
         };
@@ -66,7 +63,6 @@ final class TwoPhaseLocking implements ConcurrencyControl {
         engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op + " = " + value.text(),
                 value.text(), null);
         engine.remember(new Action(engine.step, txn.label, OpType.READ, op.item(), value.write(), value.writer()));
-        // Read Committed keeps a read lock only for the read itself.
         if (isolation == IsolationLevel.READ_COMMITTED && locks.held(txn.label, op.item()) == LockMode.S) {
             release(txn, op.item());
             grantWaiting(op.item());
@@ -80,7 +76,6 @@ final class TwoPhaseLocking implements ConcurrencyControl {
         engine.operation(txn, op, OpOutcome.EXECUTED, txn.label + " " + op, null, null);
     }
 
-    /** Gets the lock now and returns true, or makes the transaction wait or abort and returns false. */
     private boolean acquire(Txn txn, OpDef op, LockMode mode) {
         String item = op.item();
         LockMode held = locks.held(txn.label, item);
@@ -136,10 +131,6 @@ final class TwoPhaseLocking implements ConcurrencyControl {
                 victim.label + " is younger than " + older.label + ", so it is wounded and aborts (Wound-Wait)", "{}");
     }
 
-    /**
-     * An upgrade jumps the queue, so a transaction behind it suddenly waits for it.
-     * If that breaks the prevention rule, the younger of the two aborts.
-     */
     void enforcePrevention() {
         boolean again = true;
         while (again) {
@@ -184,7 +175,6 @@ final class TwoPhaseLocking implements ConcurrencyControl {
                 release(txn, item);
             }
         }
-        // Cancelling a waiting request can also free the queue behind it, so look at every item.
         locks.items().forEach(this::grantWaiting);
     }
 

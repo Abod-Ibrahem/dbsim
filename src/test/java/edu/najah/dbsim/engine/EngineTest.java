@@ -263,7 +263,6 @@ class EngineTest {
 
     @Test
     void abortedWaiterUnblocksTheQueueBehindIt() {
-        // T2 waits for X behind T1's S, and T3's S waits behind T2. Wounding T2 lets T3 share with T1.
         Engine engine = finish(prevent(DeadlockPolicy.WOUND_WAIT, "R1(A) W2(B,1) W2(A,2) R3(A) W1(B,9) C1 C2 C3"));
         assertEquals("wounded", engine.state().transaction("T2").abortReason());
         assertEquals(TxnStatus.COMMITTED, status(engine, "T3"));
@@ -413,7 +412,6 @@ class EngineTest {
         assertEquals(TxnStatus.COMMITTED, status(engine, "T2"));
     }
 
-    /** Runs to the end and returns what was read, such as "T1 100". */
     private static List<String> reads(Engine engine) {
         List<String> reads = new ArrayList<>();
         while (!engine.isFinished()) {
@@ -445,7 +443,6 @@ class EngineTest {
         assertEquals(6, engine.state().step());
     }
 
-    /** T2 has the larger number but started first, so T1 is the youngest. */
     @Test
     void theYoungestIsTheOneThatStartedLast() {
         Engine engine = finish(start("W2(A,1) W1(B,2) W2(B,1) W1(A,2) C1 C2"));
@@ -483,7 +480,6 @@ class EngineTest {
         assertEquals(List.of(new EngineState.WaitEdge("T2", "T1", "A", 2, 3)), engine.state().waitEdges());
     }
 
-    /** Runs many random simulations: every one must finish, with everything released. */
     @Test
     void randomSimulationsAlwaysFinish() {
         for (int seed = 0; seed < 1500; seed++) {
@@ -554,7 +550,6 @@ class EngineTest {
         assertEquals(Map.of("T1", LockMode.X), before.lock("A").holders());
     }
 
-    /** The engine may use the collections and numbers of Java, and the enums of the model. */
     @Test
     void theEngineIsPlainJava() throws IOException {
         List<String> wrong = new ArrayList<>();

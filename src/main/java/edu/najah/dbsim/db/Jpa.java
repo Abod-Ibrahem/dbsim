@@ -7,7 +7,6 @@ import jakarta.persistence.Persistence;
 import java.util.Map;
 import java.util.function.Function;
 
-/** Gives out EntityManagers. The caller closes each one, best with try-with-resources. */
 public class Jpa implements AutoCloseable {
 
     private final EntityManagerFactory factory;
@@ -23,7 +22,6 @@ public class Jpa implements AutoCloseable {
         return factory.createEntityManager();
     }
 
-    /** Runs the work in one transaction: commits if it succeeds, and rolls back if it fails. */
     public <T> T inTransaction(Function<EntityManager, T> work) {
         try (EntityManager em = createEntityManager()) {
             em.getTransaction().begin();

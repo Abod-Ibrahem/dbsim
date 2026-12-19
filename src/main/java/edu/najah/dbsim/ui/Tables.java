@@ -13,7 +13,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 
-/** Helpers for tables. */
 final class Tables {
 
     private Tables() {
@@ -31,7 +30,6 @@ final class Tables {
         table.setPlaceholder(new Label(text));
     }
 
-    /** Runs the action when a row is double-clicked. */
     static <S> void onDoubleClick(TableView<S> table, Consumer<S> action) {
         table.setRowFactory(view -> {
             TableRow<S> row = new TableRow<>();
@@ -44,7 +42,6 @@ final class Tables {
         });
     }
 
-    /** The button can be used only while a row for which this is true is selected. */
     static <S> void enableFor(Node button, TableView<S> table, Predicate<S> allowed) {
         button.disableProperty().bind(Bindings.createBooleanBinding(() -> {
             S selected = table.getSelectionModel().getSelectedItem();
@@ -52,14 +49,12 @@ final class Tables {
         }, table.getSelectionModel().selectedItemProperty()));
     }
 
-    /** The buttons can be used only while a row is selected. */
     static void enableForSelection(TableView<?> table, Node... buttons) {
         for (Node button : buttons) {
             button.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         }
     }
 
-    /** A schedule as in textbooks: one line per operation and one column per transaction. */
     static <S> void schedule(TableView<S> table, List<String> labels, Function<S, String> txn,
                              Function<S, String> operation) {
         table.getColumns().clear();

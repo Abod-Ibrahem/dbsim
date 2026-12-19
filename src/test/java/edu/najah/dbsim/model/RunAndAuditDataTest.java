@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/** Loads runs and audits. Other rows may exist, so it finds the sample rows by id. */
 class RunAndAuditDataTest {
 
     private Jpa jpa;
@@ -111,7 +110,6 @@ class RunAndAuditDataTest {
         assertEquals(31, em.createQuery("select count(r) from AuditRule r", Long.class).getSingleResult());
     }
 
-    /** Rolls back at the end, so it leaves nothing in the database. */
     @Test
     void changingAFindingUpdatesTheScore() {
         em.getTransaction().begin();

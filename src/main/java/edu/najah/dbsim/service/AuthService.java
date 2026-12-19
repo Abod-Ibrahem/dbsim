@@ -9,11 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 
-/** Login and registration. */
 public class AuthService {
 
     private static final int BCRYPT_COST = 10;
-    /** BCrypt ignores everything after 72 bytes. */
     private static final int MAX_PASSWORD_BYTES = 72;
 
     private final Jpa jpa;

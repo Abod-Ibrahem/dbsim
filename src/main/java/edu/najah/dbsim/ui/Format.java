@@ -5,7 +5,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** How things are written on the screens. */
 final class Format {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -23,7 +22,6 @@ final class Format {
         return value == null ? "" : value.toString();
     }
 
-    /** READ_COMMITTED becomes "Read Committed". */
     static String name(Enum<?> label) {
         return switch (label.name()) {
             case "STRICT_2PL" -> "Strict 2PL";
@@ -44,7 +42,6 @@ final class Format {
         };
     }
 
-    /** Every transaction has its own colour on all screens. */
     static String txnColor(int index) {
         return TXN_COLORS.get(index % TXN_COLORS.size());
     }

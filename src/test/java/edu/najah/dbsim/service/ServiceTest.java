@@ -11,7 +11,6 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
-/** Opens the services. The users that a test registers are deleted after it, with everything they made. */
 abstract class ServiceTest {
 
     Database database;

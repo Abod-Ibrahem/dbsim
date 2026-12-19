@@ -13,7 +13,6 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** What happened to one transaction in one run. */
 @Entity
 @Table(name = "transaction_run")
 public class TransactionRun {

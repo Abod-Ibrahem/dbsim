@@ -1,6 +1,5 @@
 package edu.najah.dbsim.engine;
 
-/** How safe a schedule is when a transaction aborts, from the safest to the least safe. */
 public enum Recoverability {
     STRICT("strict"),
     CASCADELESS("cascadeless"),

@@ -15,7 +15,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Saves runs with JDBC. It never commits: the caller commits or rolls back. */
 final class RunWriter {
 
     private static final int MAX_MESSAGE = 500;
@@ -30,7 +29,6 @@ final class RunWriter {
         this.ids = ids;
     }
 
-    /** Saves a new run with its transactions and returns its id. */
     static int createRun(Connection connection, int simulationId, int userId, RunSettings settings,
                          SimulationMapper.Ids ids) throws SQLException {
         int runId;
@@ -48,7 +46,6 @@ final class RunWriter {
         return runId;
     }
 
-    /** A run that was saved but never started. */
     void startCreatedRun() throws SQLException {
         update("UPDATE execution SET status = 'RUNNING', started_at = now() WHERE execution_id = ?", runId);
         insertTransactions();
@@ -61,7 +58,6 @@ final class RunWriter {
         }
     }
 
-    /** Saves one step: the run, its transactions, versions, events, locks, edges and deadlocks, and the result at the end. */
     void saveStep(StepResult result, Analysis analysis) throws SQLException {
         EngineState state = result.state();
         saveRun(state, analysis);
@@ -100,7 +96,6 @@ final class RunWriter {
         }
     }
 
-    /** Version 0 is the starting value. It is in data_item, so it is not saved here. */
     private void saveVersions(EngineState state) throws SQLException {
         for (EngineState.Version version : state.versions()) {
             if (version.number() == 0) {
@@ -183,7 +178,6 @@ final class RunWriter {
                 VALUES (?, ?, ?, ?, ?::edge_type, ?, ?)""", runId, source, target, item, type, detected, resolved);
     }
 
-    /** The deadlock and its members must be in one transaction, because a trigger checks them at commit. */
     private void saveDeadlocks(EngineState state) throws SQLException {
         for (EngineState.Deadlock deadlock : state.deadlocks()) {
             if (deadlock.step() != state.step()) {
@@ -217,7 +211,6 @@ final class RunWriter {
         return label == null ? null : ids.transactions().get(label);
     }
 
-    // ---- JDBC ----
 
     private int update(String sql, Object... values) throws SQLException {
         try (PreparedStatement statement = prepare(connection, sql, values)) {

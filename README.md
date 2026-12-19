@@ -9,7 +9,11 @@ Database course project, An-Najah National University.
 - PostgreSQL 16 or newer (pgAdmin comes with it)
 - Git
 
-You do not need to install Maven. The project has its own copy.
+You do not need to install Maven separately. The project includes the Maven Wrapper.
+An internet connection is required on the first build to download Maven and the dependencies
+declared in `pom.xml`, including JavaFX, Hibernate, JDBC and JasperReports.
+
+Open the folder containing `pom.xml` as a Maven project in IntelliJ IDEA, NetBeans or Eclipse.
 
 ## 1. Get the project
 
@@ -26,6 +30,8 @@ cd dbsim
    1. `01_create_tables.sql`
    2. `02_insert_data.sql`
    3. `03_functions_triggers_views.sql`
+   Alternatively, run `00_complete_setup.sql` once instead of files 01, 02, 03 and 05.
+   Do not run both setup methods on a database you want to keep.
 4. To check that it worked, run `04_schema_smoke_test.sql`. The last message should be
    `ALL SCHEMA SMOKE TESTS PASSED`.
 
@@ -48,11 +54,15 @@ Git ignores `db.properties`, so your password stays on your computer.
 
 ## 4. Run the app
 
-On Windows:
+Run commands from the `dbsim` folder containing `pom.xml`, not its parent `DB` folder.
+
+On Windows / PowerShell:
 
 ```
-.\mvnw javafx:run
+.\mvnw.cmd javafx:run
 ```
+
+You can also double-click `run-windows.cmd`; it runs from the correct project folder.
 
 On Mac or Linux:
 
@@ -95,10 +105,27 @@ cannot keep changing roles or audit rules.
 ## 5. Run the tests
 
 ```
-.\mvnw test
+.\mvnw.cmd test
 ```
 
 The tests that use the database are skipped if there is no `db.properties`.
 Use a separate seeded database for integration tests. To use a different connection file without
 changing the app's connection, run `./mvnw.cmd test "-Ddbsim.test.config=path/to/test-db.properties"`.
 Load SQL files 01, 02, 03 and 05 into that database first.
+
+## 6. Course submission
+
+See `docs/submission-checklist.md` for the deliverables and the checks performed.
+`docs/database/00_complete_setup.sql` combines the DDL, sample INSERT statements, functions,
+triggers, views and app-user grants into one SQL file. Run it only in a fresh database: it replaces
+the `dbsim` schema, as file 01 does. Set the application role's password separately as explained above.
+
+The latest editable diagrams are `docs/reference/ERD_UML.drawio`, `ERD_CrowsFoot.drawio` and
+`Referential_Integrity_Schema.drawio`. Use the editable files as the source of truth; PNG exports
+are previews of the earlier conceptual design.
+
+The Word report is `docs/report/DBSim_Report.docx`. Submit it separately in the **Report only**
+section. It uses the supplied official cover, with both members' names, IDs and 50% contributions;
+the instructor's evaluation fields remain empty. `docs/report/report-requirements-checklist.md`
+maps all 12 report requirements to its pages. The BCNF section records two current bridge-table
+exceptions and lossless decompositions; those proposed schema migrations have not been applied.

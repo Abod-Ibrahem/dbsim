@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Checks a simulation before it is saved or run. */
 public final class SimulationValidator {
 
     private static final Set<OpType> SUPPORTED = EnumSet.of(OpType.READ, OpType.WRITE, OpType.COMMIT, OpType.ABORT);
@@ -17,7 +16,6 @@ public final class SimulationValidator {
     private SimulationValidator() {
     }
 
-    /** The problems, in words for the user. An empty list means that everything is fine. */
     public static List<String> check(SimulationDef def) {
         List<String> problems = new ArrayList<>();
         if (def.items().isEmpty()) {

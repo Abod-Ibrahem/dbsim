@@ -13,7 +13,6 @@ import javafx.scene.control.TabPane;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Load on the JavaFX thread to catch broken FXML properties and action handlers. No database needed. */
 class AdminFxmlTest {
 
     @BeforeAll

@@ -20,7 +20,6 @@ import java.util.List;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** A check of a database design. The score is calculated by a trigger, never by this app. */
 @Entity
 @Table(name = "audit")
 public class Audit {

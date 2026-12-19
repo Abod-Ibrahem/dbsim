@@ -50,10 +50,6 @@ class RunServiceTest extends ServiceTest {
         return rows;
     }
 
-    /**
-     * The messages may be worded differently, so they are not compared.
-     * Sample runs 3, 4 and 11 keep only the results, without their events and waits.
-     */
     @ParameterizedTest
     @CsvSource({"1, 1, STRICT_2PL, SERIALIZABLE, true", "6, 6, STRICT_2PL, SERIALIZABLE, true",
             "3, 1, MVCC_SI, SNAPSHOT, false", "11, 6, MVCC_SI, SNAPSHOT, false",
@@ -101,7 +97,6 @@ class RunServiceTest extends ServiceTest {
     void failedStepLeavesNothingBehindAndCanBeTriedAgain() throws Exception {
         RunSession session = runs.start(newStudent(), CLASSIC_DEADLOCK, STRICT);
         session.step();
-        // Another window has already saved step 2.
         try (Connection connection = database.connect(); Statement statement = connection.createStatement()) {
             statement.executeUpdate("UPDATE execution SET current_step = 2 WHERE execution_id = " + session.runId());
         }
@@ -118,7 +113,6 @@ class RunServiceTest extends ServiceTest {
     @Test
     void stepThatFailsHalfwayIsRolledBack() throws Exception {
         RunSession session = runs.start(newStudent(), CLASSIC_DEADLOCK, STRICT);
-        // The second event of step 1 cannot be saved, after the first one was.
         try (Connection connection = database.connect(); Statement statement = connection.createStatement()) {
             statement.executeUpdate("INSERT INTO execution_event VALUES (" + session.runId()
                     + ", 1, 2, NULL, 'STATUS_CHANGE', 'in the way')");
@@ -156,7 +150,6 @@ class RunServiceTest extends ServiceTest {
         assertEquals("This run is already finished.", e.getMessage());
     }
 
-    /** A run that was saved but never started, such as sample run 12. */
     @Test
     void savedRunThatNeverStartedCanBeRun() throws Exception {
         AppUser user = newStudent();
@@ -209,7 +202,6 @@ class RunServiceTest extends ServiceTest {
         AppUser admin = sampleUser("admin@dbsim.ps");
         assertEquals("strict", runs.recoverability(admin, 6));
         assertEquals("non-recoverable", runs.recoverability(admin, 4));
-        // Run 7 uses SCAN, and run 9 restarts aborted transactions and is not finished.
         assertEquals("not available", runs.recoverability(admin, 7));
         assertEquals("not available", runs.recoverability(admin, 9));
     }

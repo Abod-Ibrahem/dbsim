@@ -3,7 +3,6 @@ package edu.najah.dbsim.engine;
 import java.math.BigInteger;
 import java.util.Comparator;
 
-/** Sorts labels the way people expect: T1, T2, T10. */
 public final class NaturalOrder {
 
     public static final Comparator<String> LABELS = Comparator

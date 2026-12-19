@@ -12,7 +12,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class RunSettingsTest {
 
-    /** Only what the engine can already do is offered. */
     @Test
     void lockingAndMvccAreOffered() {
         assertEquals(List.of(ConcurrencyMode.STRICT_2PL, ConcurrencyMode.MVCC_SI), RunSettings.modes());

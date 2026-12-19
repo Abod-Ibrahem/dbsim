@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** A graph of transactions. Used for the wait-for graph and the conflict graph. */
 final class Graph {
 
     private final Map<String, Set<String>> edges = new TreeMap<>(NaturalOrder.LABELS);
@@ -24,7 +23,6 @@ final class Graph {
         return edges.keySet();
     }
 
-    /** The first cycle, starting at its smallest label, or an empty list. */
     List<String> findCycle() {
         for (String start : nodes()) {
             List<String> cycle = shortestCycle(start);
@@ -35,7 +33,6 @@ final class Graph {
         return List.of();
     }
 
-    /** The shortest cycle through this node, starting at it, or an empty list. Breadth-first search. */
     List<String> shortestCycle(String start) {
         Map<String, String> cameFrom = new HashMap<>();
         Deque<String> queue = new ArrayDeque<>(List.of(start));
