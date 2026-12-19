@@ -20,28 +20,28 @@
     <field name="info_count" class="java.lang.Long"/>
     <field name="open_count" class="java.lang.Long"/>
     <title height="140" >
-        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="0" width="360" height="26" fontSize="18.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#1F2A3A"><expression><![CDATA["Audit " + $P{ID}]]></expression></element>
-        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="335" y="0" width="200" height="26" fontSize="16.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#2F5597" hTextAlign="Right"><expression><![CDATA["Score: " + $F{score}]]></expression></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="0" width="360" height="26" fontSize="18.0" bold="true" forecolor="#1F2A3A"><expression><![CDATA["Audit " + $P{ID}]]></expression></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="335" y="0" width="200" height="26" fontSize="16.0" bold="true" forecolor="#2F5597" hTextAlign="Right"><expression><![CDATA["Score: " + $F{score}]]></expression></element>
         <element kind="line" x="0" y="32" width="535" height="1" forecolor="#2F5597"/>
-        <element kind="staticText" x="0" y="42" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Owner]]></text></element>
+        <element kind="staticText" x="0" y="42" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Owner]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="42" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{full_name}]]></expression></element>
-        <element kind="staticText" x="270" y="42" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Findings]]></text></element>
+        <element kind="staticText" x="270" y="42" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Findings]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="42" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{finding_count}]]></expression></element>
-        <element kind="staticText" x="0" y="58" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Date]]></text></element>
+        <element kind="staticText" x="0" y="58" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Date]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="58" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{created}]]></expression></element>
-        <element kind="staticText" x="270" y="58" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Critical]]></text></element>
+        <element kind="staticText" x="270" y="58" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Critical]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="58" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{critical_count}]]></expression></element>
-        <element kind="staticText" x="0" y="74" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Status]]></text></element>
+        <element kind="staticText" x="0" y="74" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Status]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="74" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{status}]]></expression></element>
-        <element kind="staticText" x="270" y="74" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Errors]]></text></element>
+        <element kind="staticText" x="270" y="74" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Errors]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="74" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{error_count}]]></expression></element>
-        <element kind="staticText" x="0" y="90" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Input level]]></text></element>
+        <element kind="staticText" x="0" y="90" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Input level]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="90" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{input_level}]]></expression></element>
-        <element kind="staticText" x="270" y="90" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Warnings]]></text></element>
+        <element kind="staticText" x="270" y="90" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Warnings]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="90" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{warning_count}]]></expression></element>
-        <element kind="staticText" x="0" y="106" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Still open]]></text></element>
+        <element kind="staticText" x="0" y="106" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Still open]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="106" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{open_count}]]></expression></element>
-        <element kind="staticText" x="270" y="106" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Infos]]></text></element>
+        <element kind="staticText" x="270" y="106" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Infos]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="106" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{info_count}]]></expression></element>
     </title>
     <detail>

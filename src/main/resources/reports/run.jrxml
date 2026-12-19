@@ -30,35 +30,35 @@
     <field name="deadlock_count" class="java.lang.Long"/>
     <field name="anomaly_count" class="java.lang.Long"/>
     <title height="172" >
-        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="0" width="535" height="26" fontSize="18.0" bold="true" pdfFontName="Helvetica-Bold" forecolor="#1F2A3A"><expression><![CDATA["Run " + $P{ID} + ": " + $F{simulation_name}]]></expression></element>
+        <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="0" y="0" width="535" height="26" fontSize="18.0" bold="true" forecolor="#1F2A3A"><expression><![CDATA["Run " + $P{ID} + ": " + $F{simulation_name}]]></expression></element>
         <element kind="line" x="0" y="32" width="535" height="1" forecolor="#2F5597"/>
-        <element kind="staticText" x="0" y="42" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Mode]]></text></element>
+        <element kind="staticText" x="0" y="42" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Mode]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="42" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{mode}.replace('_', ' ')]]></expression></element>
-        <element kind="staticText" x="270" y="42" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Status]]></text></element>
+        <element kind="staticText" x="270" y="42" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Status]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="42" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{status}]]></expression></element>
-        <element kind="staticText" x="0" y="58" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Isolation level]]></text></element>
+        <element kind="staticText" x="0" y="58" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Isolation level]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="58" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{isolation}]]></expression></element>
-        <element kind="staticText" x="270" y="58" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Steps]]></text></element>
+        <element kind="staticText" x="270" y="58" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Steps]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="58" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{steps}]]></expression></element>
-        <element kind="staticText" x="0" y="74" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Deadlock policy]]></text></element>
+        <element kind="staticText" x="0" y="74" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Deadlock policy]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="74" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{policy}]]></expression></element>
-        <element kind="staticText" x="270" y="74" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Serializable]]></text></element>
+        <element kind="staticText" x="270" y="74" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Serializable]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="74" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{serializable}]]></expression></element>
-        <element kind="staticText" x="0" y="90" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Started by]]></text></element>
+        <element kind="staticText" x="0" y="90" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Started by]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="90" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{started_by_name}]]></expression></element>
-        <element kind="staticText" x="270" y="90" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Recoverability]]></text></element>
+        <element kind="staticText" x="270" y="90" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Recoverability]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="90" width="165" height="14" fontSize="9.0"><expression><![CDATA[$P{RECOVERABILITY}]]></expression></element>
-        <element kind="staticText" x="0" y="106" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Started]]></text></element>
+        <element kind="staticText" x="0" y="106" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Started]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="106" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{started}]]></expression></element>
-        <element kind="staticText" x="270" y="106" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Commits]]></text></element>
+        <element kind="staticText" x="270" y="106" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Commits]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="106" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{commit_count}]]></expression></element>
-        <element kind="staticText" x="0" y="122" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Lock waits]]></text></element>
+        <element kind="staticText" x="0" y="122" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Lock waits]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="122" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{wait_count}]]></expression></element>
-        <element kind="staticText" x="270" y="122" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Aborts]]></text></element>
+        <element kind="staticText" x="270" y="122" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Aborts]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="122" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{abort_count}]]></expression></element>
-        <element kind="staticText" x="0" y="138" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Deadlocks]]></text></element>
+        <element kind="staticText" x="0" y="138" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Deadlocks]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="98" y="138" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{deadlock_count}]]></expression></element>
-        <element kind="staticText" x="270" y="138" width="95" height="14" fontSize="9.0" bold="true" pdfFontName="Helvetica-Bold"><text><![CDATA[Anomalies]]></text></element>
+        <element kind="staticText" x="270" y="138" width="95" height="14" fontSize="9.0" bold="true"><text><![CDATA[Anomalies]]></text></element>
         <element kind="textField" textAdjust="StretchHeight" blankWhenNull="true" x="368" y="138" width="165" height="14" fontSize="9.0"><expression><![CDATA[$F{anomaly_count}]]></expression></element>
     </title>
     <detail>

@@ -39,8 +39,15 @@ abstract class ServiceTest {
             return;
         }
         try (Connection connection = database.connect();
+             PreparedStatement deleteAnomalies = connection.prepareStatement("""
+                     DELETE FROM anomaly WHERE anomaly_id IN (
+                         SELECT m.anomaly_id
+                         FROM anomaly_member m JOIN execution e ON e.execution_id = m.execution_id
+                         WHERE e.started_by = ?)""");
              PreparedStatement delete = connection.prepareStatement("DELETE FROM app_user WHERE user_id = ?")) {
             for (int id : userIds) {
+                deleteAnomalies.setInt(1, id);
+                deleteAnomalies.executeUpdate();
                 delete.setInt(1, id);
                 delete.executeUpdate();
             }
@@ -49,7 +56,11 @@ abstract class ServiceTest {
     }
 
     AppUser newStudent() {
-        AppUser user = auth.register("Test Student", "Test." + System.nanoTime() + "@Example.com", "password1");
+        return newStudent("Test Student");
+    }
+
+    AppUser newStudent(String name) {
+        AppUser user = auth.register(name, "Test." + System.nanoTime() + "@Example.com", "password1");
         userIds.add(user.getUserId());
         return user;
     }

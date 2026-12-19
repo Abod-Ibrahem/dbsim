@@ -5,14 +5,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import edu.najah.dbsim.engine.ItemDef;
 import edu.najah.dbsim.engine.OpDef;
 import edu.najah.dbsim.engine.OpRef;
+import edu.najah.dbsim.engine.RunSettings;
 import edu.najah.dbsim.engine.SimulationDef;
 import edu.najah.dbsim.engine.TxnDef;
 import edu.najah.dbsim.model.AppUser;
+import edu.najah.dbsim.model.ConcurrencyMode;
+import edu.najah.dbsim.model.DeadlockPolicy;
+import edu.najah.dbsim.model.IsolationLevel;
 import edu.najah.dbsim.model.OpType;
 import edu.najah.dbsim.model.SimTransaction;
 import edu.najah.dbsim.model.Simulation;
 import jakarta.persistence.EntityManager;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.Statement;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -61,6 +66,14 @@ class SimulationServiceTest extends ServiceTest {
                     INSERT INTO execution_event (execution_id, step_no, seq_in_step, event_type, message)
                     SELECT execution_id, 1, 1, 'STATUS_CHANGE', 'test' FROM run""".formatted(simulation,
                     user.getUserId()));
+        }
+    }
+
+    private int countAnomalies() throws Exception {
+        try (Connection connection = database.connect(); Statement statement = connection.createStatement();
+             ResultSet row = statement.executeQuery("SELECT count(*) FROM anomaly")) {
+            row.next();
+            return row.getInt(1);
         }
     }
 
@@ -271,5 +284,20 @@ class SimulationServiceTest extends ServiceTest {
         assertEquals(1, simulations.mine(user).getFirst().runs());
         simulations.delete(user, id);
         assertTrue(simulations.mine(user).isEmpty());
+    }
+
+    @Test
+    void deletingASimulationDeletesOnlyItsOwnAnomalies() throws Exception {
+        int before = countAnomalies();
+        AppUser user = newStudent();
+        int id = simulations.copy(user, LOST_UPDATE);
+        RunSession run = runs.start(user, id, new RunSettings(ConcurrencyMode.MVCC_SI, IsolationLevel.READ_COMMITTED,
+                DeadlockPolicy.DETECT_YOUNGEST));
+        while (!run.isFinished()) {
+            run.step();
+        }
+        assertEquals(before + 1, countAnomalies());
+        simulations.delete(user, id);
+        assertEquals(before, countAnomalies());
     }
 }

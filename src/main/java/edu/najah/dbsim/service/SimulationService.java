@@ -141,6 +141,12 @@ public class SimulationService {
     public void delete(AppUser user, int id) {
         jpa.inTransaction(em -> {
             Access.editable(em, user, id);
+            em.createNativeQuery("""
+                    DELETE FROM anomaly WHERE anomaly_id IN (
+                        SELECT m.anomaly_id
+                        FROM anomaly_member m JOIN execution e ON e.execution_id = m.execution_id
+                        WHERE e.simulation_id = :id)""")
+                    .setParameter("id", id).executeUpdate();
             return em.createQuery("DELETE FROM Simulation s WHERE s.simulationId = :id")
                     .setParameter("id", id).executeUpdate();
         });
