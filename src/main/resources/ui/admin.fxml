@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.najah.dbsim.ui.AdminController" spacing="10">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Admin panel" styleClass="title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#refresh"/>
+    </HBox>
+    <Label text="Manage user roles and audit rules. Open Runs, Audits or Database in the menu to view all users' results." wrapText="true" styleClass="hint"/>
+    <Label fx:id="summary" text="Loading administration data..." styleClass="result" maxWidth="Infinity"/>
+    <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <tabs>
+            <Tab text="Users">
+                <VBox spacing="10" styleClass="tab-body">
+                    <Label text="Select a user and choose their role. At least one administrator must remain." wrapText="true" styleClass="hint"/>
+                    <TableView fx:id="users" accessibleText="All users and their roles" VBox.vgrow="ALWAYS"/>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Role" labelFor="${role}"/>
+                        <ComboBox fx:id="role" prefWidth="160" promptText="Select a user"/>
+                        <Button fx:id="roleButton" text="Save role" onAction="#changeRole" styleClass="primary"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+            <Tab text="Audit rules">
+                <VBox spacing="10" styleClass="tab-body">
+                    <Label text="Enable or disable rules in the catalog. Changes do not change saved audit results." wrapText="true" styleClass="hint"/>
+                    <TableView fx:id="rules" accessibleText="Audit rule catalog and enabled status" VBox.vgrow="ALWAYS"/>
+                    <Label fx:id="ruleDescription" text="Select a rule to read its description." wrapText="true" minHeight="40" styleClass="hint"/>
+                    <HBox spacing="10">
+                        <Button fx:id="enableButton" text="Enable rule" onAction="#enableRule" styleClass="primary"/>
+                        <Button fx:id="disableButton" text="Disable rule" onAction="#disableRule"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+            <Tab text="All simulations">
+                <VBox spacing="10" styleClass="tab-body">
+                    <Label text="All users' public and private simulations. Saved runs make a simulation read-only; duplicate it to edit." wrapText="true" styleClass="hint"/>
+                    <TableView fx:id="simulations" accessibleText="All public and private simulations" VBox.vgrow="ALWAYS"/>
+                    <HBox spacing="10">
+                        <Button fx:id="openButton" text="Open / edit" onAction="#openSimulation" styleClass="primary"/>
+                        <Button fx:id="runButton" text="Run" onAction="#runSimulation"/>
+                        <Button fx:id="deleteButton" text="Delete" onAction="#deleteSimulation"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+        </tabs>
+    </TabPane>
+    <Label fx:id="message" wrapText="true" styleClass="good" minHeight="20"/>
+</VBox>

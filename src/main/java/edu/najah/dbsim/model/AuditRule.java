@@ -68,4 +68,8 @@ public class AuditRule {
     public boolean isEnabled() {
         return isEnabled;
     }
+
+    public void setEnabled(boolean enabled) {
+        isEnabled = enabled;
+    }
 }

@@ -73,6 +73,25 @@ Create an account, or log in with one of the sample accounts. Their password is 
 A student sees the public templates and their own simulations, runs and audits. An instructor can also
 make a simulation public, and sees the runs of their own templates. The admin sees every run and audit.
 
+### Admin panel
+
+Sign in with an `ADMIN` account. The **Admin panel** opens automatically and is also available in the
+left menu. Students and instructors cannot open it or call its administration actions.
+
+- **Users:** view account names, emails, roles and registration dates; change roles between Student,
+  Instructor and Admin. The last administrator cannot be demoted, including concurrent role changes.
+  An admin who changes their own role is signed out.
+- **Audit rules:** view the rule catalog and enable or disable each rule. This saves `is_enabled` in
+  the database; it does not rerun audits or change existing findings. This app currently displays
+  saved audits; a new-audit execution pipeline is not implemented.
+- **All simulations:** open, run and delete any public or private simulation. An admin can edit a
+  simulation only before it has saved runs; use Duplicate in the editor for simulations with runs.
+- **Runs, Audits and Database:** view all users' saved results and export run/audit PDF reports.
+  Changing an audit finding's status remains restricted to the audit owner, including for admins.
+
+Administration actions check the current role in the database, so a demoted account's old session
+cannot keep changing roles or audit rules.
+
 ## 5. Run the tests
 
 ```
@@ -80,3 +99,6 @@ make a simulation public, and sees the runs of their own templates. The admin se
 ```
 
 The tests that use the database are skipped if there is no `db.properties`.
+Use a separate seeded database for integration tests. To use a different connection file without
+changing the app's connection, run `./mvnw.cmd test "-Ddbsim.test.config=path/to/test-db.properties"`.
+Load SQL files 01, 02, 03 and 05 into that database first.

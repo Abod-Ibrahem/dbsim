@@ -37,7 +37,8 @@ public class SimulationService {
         }
     }
 
-    private static String list(String condition) {
+    /** Shared with the administrator's all-simulations table. */
+    static String list(String condition) {
         return """
                 SELECT new edu.najah.dbsim.service.SimulationRow(
                     s.simulationId, s.name, s.description, s.owner.fullName, s.isPublic,

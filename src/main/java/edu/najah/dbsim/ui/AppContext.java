@@ -4,6 +4,8 @@ import edu.najah.dbsim.db.Database;
 import edu.najah.dbsim.db.DbConfig;
 import edu.najah.dbsim.db.Jpa;
 import edu.najah.dbsim.model.AppUser;
+import edu.najah.dbsim.model.UserRole;
+import edu.najah.dbsim.service.AdminService;
 import edu.najah.dbsim.service.AuditService;
 import edu.najah.dbsim.service.AuthService;
 import edu.najah.dbsim.service.DatabaseTools;
@@ -12,6 +14,7 @@ import edu.najah.dbsim.service.ReportService;
 import edu.najah.dbsim.service.RunQueries;
 import edu.najah.dbsim.service.RunService;
 import edu.najah.dbsim.service.SimulationService;
+import edu.najah.dbsim.service.UserException;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
@@ -40,6 +43,7 @@ public class AppContext {
     final AuditService audits;
     final ReportService reports;
     final DatabaseTools databaseTools;
+    final AdminService admin;
 
     private final Jpa jpa;
     private final Stage stage;
@@ -63,6 +67,7 @@ public class AppContext {
         this.hostServices = hostServices;
         jpa = new Jpa(config);
         auth = new AuthService(jpa);
+        admin = new AdminService(jpa);
         simulations = new SimulationService(jpa);
         Database database = new Database(config);
         runs = new RunService(jpa, database);
@@ -133,6 +138,10 @@ public class AppContext {
      * @param setup gives the screen what it needs, such as the simulation to show
      */
     <C extends Controller> void show(String screen, Consumer<C> setup) {
+        if ("admin".equals(screen) && (user == null || user.getRole() != UserRole.ADMIN)) {
+            showError(new UserException("Only administrators may use the admin panel."));
+            return;
+        }
         if (!mayLeave()) {
             return;
         }

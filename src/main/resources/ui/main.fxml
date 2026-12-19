@@ -13,6 +13,7 @@
             <Button text="Runs" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="runs"/></userData></Button>
             <Button text="Audits" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="audits"/></userData></Button>
             <Button text="Database" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="database"/></userData></Button>
+            <Button fx:id="adminButton" text="Admin panel" visible="false" managed="false" onAction="#openScreen" maxWidth="Infinity"><userData><String fx:value="admin"/></userData></Button>
             <Region VBox.vgrow="ALWAYS"/>
             <ProgressBar fx:id="busy" maxWidth="Infinity" prefHeight="8"/>
             <Button text="Log out" onAction="#logout" maxWidth="Infinity"/>

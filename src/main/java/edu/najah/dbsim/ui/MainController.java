@@ -1,5 +1,6 @@
 package edu.najah.dbsim.ui;
 
+import edu.najah.dbsim.model.UserRole;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -17,11 +18,14 @@ public class MainController extends Controller {
     @FXML private VBox menu;
     @FXML private StackPane content;
     @FXML private ProgressBar busy;
+    @FXML private Button adminButton;
 
     @Override
     protected void open() {
         userName.setText(app.user().getFullName());
         userRole.setText(Format.name(app.user().getRole()));
+        adminButton.setVisible(app.user().getRole() == UserRole.ADMIN);
+        adminButton.setManaged(adminButton.isVisible());
         busy.visibleProperty().bind(app.runningTasks().greaterThan(0));
     }
 
@@ -32,7 +36,7 @@ public class MainController extends Controller {
     }
 
     void openFirst() {
-        app.show("templates");
+        app.show(app.user().getRole() == UserRole.ADMIN ? "admin" : "templates");
     }
 
     void setContent(Node screen) {
